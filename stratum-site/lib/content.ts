@@ -130,6 +130,7 @@ const zh = {
     charsUnit: "字",
     collapse: "收起侧栏",
     expand: "展开侧栏",
+    close: "关闭",
   },
 };
 
@@ -261,6 +262,7 @@ const en: PageContent = {
     charsUnit: "chars",
     collapse: "Collapse sidebar",
     expand: "Expand sidebar",
+    close: "Close",
   },
 };
 

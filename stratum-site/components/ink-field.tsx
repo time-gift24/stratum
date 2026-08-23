@@ -17,7 +17,7 @@ export function InkField(): ReactNode {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       <MoltenMetal
-        color1="#e2d9c5"
+        color1="#e1dfd9"
         color2="#4a4238"
         color3="#b24731"
         speed={0.25}

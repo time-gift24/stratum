@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { Check, ChevronDown } from "lucide-react";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -40,6 +41,7 @@ export function Dropdown({
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
   const [active, setActive] = useState(0);
+  const idBase = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -140,6 +142,7 @@ export function Dropdown({
           ref={menuRef}
           role="listbox"
           aria-label={label}
+          aria-activedescendant={`${idBase}-option-${active}`}
           tabIndex={-1}
           onKeyDown={onMenuKeyDown}
           className={cn(
@@ -152,6 +155,7 @@ export function Dropdown({
             return (
               <button
                 key={item.name}
+                id={`${idBase}-option-${index}`}
                 type="button"
                 role="option"
                 aria-selected={selected}

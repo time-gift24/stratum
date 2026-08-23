@@ -12,7 +12,11 @@ import { useLanguage } from "@/lib/i18n";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-export function ConversationShell(): ReactNode {
+export function ConversationShell({
+  initialCollapsed = false,
+}: {
+  initialCollapsed?: boolean;
+}): ReactNode {
   const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [messages, setMessages] = useState<string[]>([]);
@@ -21,8 +25,12 @@ export function ConversationShell(): ReactNode {
   return (
     <div className="flex min-h-svh flex-col bg-paper">
       <AppTopBar onMenuClick={() => setSidebarOpen(true)} />
-      <div className="flex w-full flex-1 pt-20">
-        <AppSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="flex w-full flex-1 pt-16">
+        <AppSidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          initialCollapsed={initialCollapsed}
+        />
 
         <main
           id="main"

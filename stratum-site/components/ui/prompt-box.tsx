@@ -121,6 +121,8 @@ export function PromptBox({
       <textarea
         ref={textareaRef}
         id="task-input"
+        name="task"
+        autoComplete="off"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={onKeyDown}

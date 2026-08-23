@@ -65,7 +65,7 @@ function Item({
       {item.active && !collapsed ? (
         <span
           aria-hidden
-          className="absolute top-1/2 -left-[13px] h-4 w-0.5 -translate-y-1/2 rounded-full bg-seal"
+          className="absolute top-1/2 -left-3 h-4 w-0.5 -translate-y-1/2 rounded-full bg-seal"
         />
       ) : null}
       {item.icon ? (

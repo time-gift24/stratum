@@ -41,7 +41,7 @@ export function Depth(): ReactNode {
       </div>
 
       <Reveal className="mt-20">
-        <TraceRibbon />
+        <TraceRibbon approvalLabel={t.depth.traceApproval} />
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Chip state="running">{t.depth.traceRunning}</Chip>
           <Chip state="approval">{t.depth.traceApproval}</Chip>

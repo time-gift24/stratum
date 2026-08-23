@@ -1,10 +1,10 @@
 ---
 name: 运筹 Stratum — stratum-site
-description: 流体雾场·纸墨：宣纸暖白大气场随滚动沉入墨黑，MoltenMetal 熔墨 shader 为背景（React Bits 底稿，纸墨配色），中英混排大标题，朱砂配给制 + 古铜辅助
+description: 流体雾场·纸墨：浅暖灰纸面大气场随滚动沉入墨黑，MoltenMetal 熔墨 shader 为背景（React Bits 底稿，纸墨配色），中英混排大标题，朱砂配给制 + 古铜辅助
 colors:
-  paper: "#fbf4e7"
-  paper-dim: "#f1e8d6"
-  mist: "#a89d88"
+  paper: "#edeae4"
+  paper-dim: "#e5e2dc"
+  mist: "#a39e93"
   ink: "#1f1b15"
   ink-soft: "#605747"
   abyss: "#16120e"
@@ -14,6 +14,8 @@ colors:
   seal: "#b24731"
   seal-deep: "#8f3722"
   bronze: "#be9563"
+  box: "#f4f3f0"
+  app: "#edeae4"
 typography:
   display:
     fontFamily: "Archivo, Noto Sans SC, sans-serif"
@@ -84,7 +86,7 @@ components:
 
 ### Primary
 - **墨 Ink** (#1F1B15): 暖黑。纸面主文字、主按钮地、深色 UI 件。页面中最重的实色。
-- **宣纸 Paper** (#FBF4E7): 页面顶部与结尾的地色，暖米白纸面。
+- **宣纸 Paper** (#EDEAE4): 全站统一的浅色地色——落地页顶部/结尾与 app 面共用，浅暖灰纸面（2026-08 由暖米白 #FBF4E7 重调，与 app 灰底并轨）。
 
 ### Secondary
 - **深处 Abyss** (#16120E): 下潜段的暖墨黑地色，架构与证明内容栖身于此。
@@ -94,7 +96,7 @@ components:
 ### Tertiary
 - **朱砂 Seal** (#B24731): 第一强调色，配给制。只出现在：审批/关键状态标记、focus ring、每屏至多一处的主行动强调。深色变体 Seal Deep (#8F3722) 用于 hover。
 - **古铜 Bronze** (#BE9563): 第二强调色，承担"正在运行"——运行态色点、执行轨迹线、暗部点缀。它分担过去绿色/青色的职责，与朱砂同色系不冲突。
-- **雾 Mist** (#A89D88) / **纸凹 Paper Dim** (#F1E8D6) / **深浮 Abyss Raise** (#251F18): 过渡中间调与各自的卡片地。
+- **雾 Mist** (#A39E93) / **纸凹 Paper Dim** (#E5E2DC) / **深浮 Abyss Raise** (#251F18): 过渡中间调与各自的卡片地。
 
 ### Named Rules
 **The One Seal Rule.** 朱砂的 UI 强调在任何一屏内最多两处（熔墨背景的红芯是材质肌理，不计入配额）。它是钤印，不是高亮笔；大面积红色块永远禁止。
@@ -167,7 +169,12 @@ components:
 - **State:** 状态点用色点表达——古铜运行中、朱砂待审批；静止状态无色点。
 
 ### Navigation
-- 顶栏 48px 内边距，左侧字标"运筹 STRATUM"，右侧 mono 小字导航 + 中/EN 切换；滚动进入深处时反相为骨白。无下划线、无背景条，纯文字浮于场上。
+- 落地页顶栏：页顶纯文字（透明无玻璃），向下滚动后渐变为磨砂悬浮 pill——纸面态 paper 72% 玻璃 + 墨色 8% 描边，滚动进入 abyss 渐变带时反相为 abyss 62% 玻璃 + 骨白 12% 描边（视口中线阈值，`page.tsx` 渐变 stop 必须一起调）。
+- App 顶栏（/conversation）：常驻 paper 60% 同色系玻璃 + 墨色 8% 描边 + shadow-band 下缘分隔阴影（app chrome 常显，不做滚动显隐）；玻璃色随场色，靠 blur 磨内容而非色差。
+
+### App 面（/conversation）
+- 地色与落地页浅色端同为 paper（#edeae4 浅暖灰，2026-08 并轨）——Operate 场景中性地，让输入盒/白色 chip 成为最亮层级。
+- 侧栏透明贴地，右侧 1px 墨色 10% 分割线满高、上下两端各 4rem mask 对称渐隐；抽屉为白底 + card 阴影。
 
 ### NavTree（侧栏签名组件）
 - **章法：** mono 小节标签（12px、+0.12em、全大写）+ 左侧树线导轨（1px 墨色 10%）+ 条目缩进；12px 紧凑行（与 mono 小节标签同字号，Gemini 量级密度），行间距 2px，小节间距 24px。

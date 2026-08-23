@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * 执行轨迹带：一个 turn 的磷青轨迹 + 琥珀审批尖峰。
+ * 执行轨迹带：一个 turn 的古铜轨迹 + 朱砂审批尖峰。
  * 进入视口时轨迹自左向右绘出一次；reduced-motion 直接呈现完整轨迹。
+ * 审批标注文字走 props（文案唯一来源 lib/content.ts）。
  */
 import { useReducedMotion } from "@/lib/motion";
 import { motion } from "motion/react";
@@ -11,7 +12,11 @@ import type { ReactNode } from "react";
 const TRACE_PATH =
   "M0 60 L180 60 L200 30 L260 30 L280 84 L340 84 L360 60 L520 60 L545 14 L575 96 L600 44 L640 60 L1080 60";
 
-export function TraceRibbon(): ReactNode {
+export function TraceRibbon({
+  approvalLabel,
+}: {
+  approvalLabel: string;
+}): ReactNode {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -55,7 +60,7 @@ export function TraceRibbon(): ReactNode {
         className="font-mono"
         letterSpacing="2"
       >
-        APPROVAL
+        {approvalLabel}
       </text>
       <circle cx="200" cy="30" r="3.5" fill="var(--color-bone)" />
       <circle cx="280" cy="84" r="3.5" fill="var(--color-bone)" />

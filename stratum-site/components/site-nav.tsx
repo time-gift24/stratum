@@ -4,35 +4,32 @@ import { LanguageToggle } from "@/components/ui/language-toggle";
 import { cn } from "@/lib/cn";
 import { siteConfig } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /**
- * 顶栏。静止在页顶时是纯文字；向下滚动渐变为磨砂悬浮玻璃条：
- * 透明度 / backdrop-blur / 阴影随滚动进度（0-96px 区间）连续插值，
- * 玻璃配色跟随下潜明暗两态。reduced-motion 下同样生效（这是材质变化，不是动画编排）。
+ * 顶栏。页顶为纯文字（透明无玻璃），向下滚动后渐变为磨砂悬浮 pill
+ * （玻璃 + blur + 软阴影经 transition 渐显）；随下潜深度在纸色/墨底两态间反相
+ * （视口中线进入 abyss 渐变带即切换，`page.tsx` 渐变 stop 与本文件阈值必须一起调）。
+ * 禁止 mix-blend-difference——中明度雾带上 blend 会失去对比度。
  */
 export function SiteNav(): ReactNode {
   const { t } = useLanguage();
   const [deep, setDeep] = useState(false);
   const [floating, setFloating] = useState(false);
-  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let ticking = false;
-    // 派生布尔只在跨越阈值时 setState，其余滚动帧只走 ref 直改 DOM
+    // 派生布尔只在跨越阈值时 setState
     let lastDeep = false;
     let lastFloating = false;
 
     function measure() {
       ticking = false;
       const scrollY = window.scrollY;
-      // 磨砂进度：前 96px 滚动内从 0 渐变到 1
-      const p = Math.min(1, scrollY / 96);
-
       const docH = document.documentElement.scrollHeight;
       const mid = (scrollY + window.innerHeight * 0.5) / docH;
       const isDeep = mid > 0.54 && mid < 0.7;
-      const isFloating = p > 0.02;
+      const isFloating = scrollY > 8;
       if (isDeep !== lastDeep) {
         lastDeep = isDeep;
         setDeep(isDeep);
@@ -41,25 +38,6 @@ export function SiteNav(): ReactNode {
         lastFloating = isFloating;
         setFloating(isFloating);
       }
-
-      const bar = barRef.current;
-      if (!bar) return;
-      const glass = isDeep
-        ? `rgb(22 18 14 / ${(0.62 * p).toFixed(3)})`
-        : `rgb(251 244 231 / ${(0.72 * p).toFixed(3)})`;
-      bar.style.backgroundColor = glass;
-      bar.style.backdropFilter = `blur(${(14 * p).toFixed(1)}px)`;
-      bar.style.setProperty(
-        "-webkit-backdrop-filter",
-        `blur(${(14 * p).toFixed(1)}px)`,
-      );
-      bar.style.boxShadow =
-        p > 0.02
-          ? `0 8px 32px rgb(18 16 14 / ${(0.12 * p).toFixed(3)})`
-          : "none";
-      bar.style.borderColor = isDeep
-        ? `rgb(239 236 228 / ${(0.12 * p).toFixed(3)})`
-        : `rgb(28 25 21 / ${(0.08 * p).toFixed(3)})`;
     }
 
     function onScroll() {
@@ -82,12 +60,16 @@ export function SiteNav(): ReactNode {
     "inline-flex items-center py-3.5 -my-3.5 opacity-70 transition-opacity hover:opacity-100";
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-3 pr-safe-r pl-safe-l sm:px-6">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-safe-t pr-safe-r pl-safe-l sm:px-6">
       <div
-        ref={barRef}
         className={cn(
-          "rounded-pill pointer-events-auto mx-auto max-w-shell border border-transparent transition-[padding] duration-300",
-          floating ? "py-2.5" : "py-3.5",
+          "rounded-pill pointer-events-auto mx-auto max-w-shell border transition-[background-color,border-color,box-shadow,padding,backdrop-filter] duration-300",
+          floating
+            ? cn(
+                "py-2.5 shadow-card backdrop-blur-md",
+                deep ? "border-bone/12 bg-abyss/62" : "border-ink/8 bg-paper/72",
+              )
+            : "border-transparent bg-transparent py-3.5 shadow-none backdrop-blur-none",
         )}
       >
         <nav

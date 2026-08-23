@@ -1,28 +1,22 @@
 "use client";
 
 /**
- * 双语（中/英）上下文：默认跟随浏览器语言，手动切换后写入 localStorage。
+ * 双语（中/英）上下文：首语言由服务端经 cookie/Accept-Language 解析（见 lib/lang.ts），
+ * 无 hydration 闪烁；手动切换同时写 localStorage 与 cookie（cookie 供后续 SSR 首帧使用）。
  * 文案字典在 lib/content.ts，类型从字典推导，缺 key 直接编译错误。
  */
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { content, type Content } from "@/lib/content";
+import { LANG_COOKIE, type Language } from "@/lib/lang";
 
-export type Language = keyof Content;
-
-const STORAGE_KEY = "stratum-site-lang";
-
-function detectLanguage(): Language {
-  if (typeof navigator === "undefined") return "zh";
-  return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
-}
+export type { Language } from "@/lib/lang";
 
 type LanguageContextValue = {
   lang: Language;
@@ -32,20 +26,19 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }): ReactNode {
-  const [lang, setLangState] = useState<Language>("zh");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    const next = stored === "zh" || stored === "en" ? stored : detectLanguage();
-    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 挂载后从 localStorage/浏览器语言纠正初始值，避免 SSR 水合不一致
-    setLangState(next);
-  }, []);
+export function LanguageProvider({
+  initialLang,
+  children,
+}: {
+  initialLang: Language;
+  children: ReactNode;
+}): ReactNode {
+  const [lang, setLangState] = useState<Language>(initialLang);
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    window.localStorage.setItem(LANG_COOKIE, next);
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
   }, []);
 

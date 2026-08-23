@@ -192,7 +192,7 @@ export function Gallery(): ReactNode {
 
         {/* 执行轨迹 */}
         <Exhibit label={s.trace} dark>
-          <TraceRibbon />
+          <TraceRibbon approvalLabel={t.depth.traceApproval} />
         </Exhibit>
 
         {/* 段落标题 */}
@@ -270,7 +270,7 @@ export function Gallery(): ReactNode {
         <Exhibit label={s.ink}>
           <div className="relative h-72 overflow-hidden rounded-card bg-paper">
             <MoltenMetal
-              color1="#e2d9c5"
+              color1="#e1dfd9"
               color2="#4a4238"
               color3="#b24731"
               speed={0.25}

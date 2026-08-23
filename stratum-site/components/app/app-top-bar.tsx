@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * App 顶栏：与首页导航同一副磨砂玻璃 pill 材质（纸白 72% + blur + 软阴影），
- * 进入时从窄 pill 丝滑展开宽度（38% → 100%），ease-fluid 量级。
+ * App 顶栏：磨砂玻璃 pill（白 70% + blur + shadow-band 下缘分隔），
+ * 进入时从窄 pill 丝滑展开到全宽（38% → 100%），ease-fluid 量级。
  */
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { siteConfig } from "@/lib/config";
@@ -21,12 +21,12 @@ export function AppTopBar({ onMenuClick }: AppTopBarProps): ReactNode {
   const { t } = useLanguage();
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-3 pr-safe-r pl-safe-l sm:px-6">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 pt-safe-t pr-safe-r pl-safe-l sm:px-6">
       <motion.div
         initial={{ width: "38%" }}
         animate={{ width: "100%" }}
         transition={{ duration: 0.9, ease: [...easeFluid], delay: 0.1 }}
-        className="rounded-pill pointer-events-auto mx-auto border border-ink/8 bg-paper/72 py-2.5 shadow-card backdrop-blur-md"
+        className="rounded-pill pointer-events-auto mx-auto border border-ink/8 bg-paper/60 py-2.5 shadow-band backdrop-blur-md"
       >
         <nav className="flex items-center justify-between px-5">
           <div className="flex items-center gap-3">

@@ -1,8 +1,10 @@
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/skip-to-content";
 import { content } from "@/lib/content";
+import { LANG_COOKIE, resolveLanguage } from "@/lib/lang";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Chivo_Mono, Noto_Sans_SC, Source_Serif_4 } from "next/font/google";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -37,23 +39,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf4e7",
+  themeColor: "#edeae4",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
-}>): ReactNode {
+}>): Promise<ReactNode> {
+  // 首语言在服务端解析（cookie 优先，Accept-Language 兜底），避免客户端挂载后整页切换
+  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
+  const lang = resolveLanguage(
+    cookieStore.get(LANG_COOKIE)?.value,
+    headerList.get("accept-language"),
+  );
+
   return (
-    <html lang="zh-CN">
+    <html lang={lang === "zh" ? "zh-CN" : "en"}>
       <body
         className={`${archivo.variable} ${sourceSerif.variable} ${chivoMono.variable} ${notoSansSC.variable} min-h-screen bg-paper font-sans text-ink antialiased`}
       >
-        <Providers>
+        <Providers initialLang={lang}>
           <SkipToContent />
           {children}
         </Providers>

@@ -9,9 +9,9 @@
 
 @theme {
   /* ---- 纸墨中性色（暖调，参照宣纸/朱砂/古铜体系） ---- */
-  --color-paper: #fbf4e7; /* 宣纸：页面顶部地色 */
-  --color-paper-dim: #f1e8d6; /* 纸上凹陷/卡片 */
-  --color-mist: #a89d88; /* 雾：过渡带中间调 */
+  --color-paper: #edeae4; /* 纸：浅暖灰，全站浅色面统一地色（落地页顶/尾 + app 面） */
+  --color-paper-dim: #e5e2dc; /* 纸上凹陷/卡片 */
+  --color-mist: #a39e93; /* 雾：过渡带中间调 */
   --color-ink: #1f1b15; /* 墨：暖黑主文字 */
   --color-ink-soft: #605747; /* 纸面次级文字 */
   --color-abyss: #16120e; /* 深处：暖墨黑区地色 */
@@ -59,6 +59,8 @@
   /* 顶栏水平 padding 让位刘海/圆角安全区，最小 1rem */
   --spacing-safe-l: max(1rem, env(safe-area-inset-left));
   --spacing-safe-r: max(1rem, env(safe-area-inset-right));
+  --spacing-safe-t: max(0.75rem, env(safe-area-inset-top)); /* 固定顶栏上沿 */
+  --spacing-app-view: calc(100svh - 4rem); /* app 面：视口高减去顶栏带 */
 
   /* ---- 圆角：流体世界是有机的，不用硬角 ---- */
   --radius-card: 20px;
@@ -108,15 +110,32 @@
   --shadow-chip: 0 1px 2px rgb(31 27 21 / 0.06), 0 2px 8px rgb(31 27 21 / 0.05);
   --shadow-chip-hover: 0 2px 4px rgb(31 27 21 / 0.08), 0 4px 14px rgb(31 27 21 / 0.08);
   /* app 框架带：顶栏下缘 / 输入区上缘的边界阴影 */
-  --shadow-band: 0 8px 24px rgb(31 27 21 / 0.06);
-  --shadow-band-top: 0 -8px 24px rgb(31 27 21 / 0.06);
+  --shadow-band: 0 10px 28px rgb(31 27 21 / 0.09);
+  --shadow-band-top: 0 -10px 28px rgb(31 27 21 / 0.09);
+}
+
+/* ---- 功能性 mask utilities（替代组件内任意值） ---- */
+
+/* 长文本右缘淡出（终端卡 pre） */
+@utility mask-fade-r {
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+
+/* 侧栏分割线：满高、上下两端各 4rem 对称渐隐 */
+@utility mask-divider-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 4rem,
+    black calc(100% - 4rem),
+    transparent
+  );
 }
 
 /* ---- base ---- */
 
-html {
-  scroll-behavior: smooth;
-}
+/* Lenis 官方要求：启用 JS 平滑滚动时不得再有 CSS scroll-behavior: smooth（双重插值）。
+   reduced-motion 时 Lenis 不启用，由下方 media query 的 auto 兜底（瞬时跳转）。 */
 
 html,
 body {
