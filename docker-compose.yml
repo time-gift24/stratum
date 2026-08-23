@@ -80,15 +80,6 @@ services:
     environment:
       RUST_LOG: info
 
-  stratum-web:
-    build:
-      context: ./stratum-web
-    depends_on:
-      stratum-api:
-        condition: service_healthy
-    ports:
-      - "5173:3000"
-
 volumes:
   nats-data:
   postgres-data:

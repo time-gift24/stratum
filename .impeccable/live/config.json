@@ -1,5 +1,5 @@
 {
-  "files": ["stratum-web/app/root.tsx"],
+  "files": ["stratum-site/app/layout.tsx"],
   "insertBefore": "</body>",
   "commentSyntax": "jsx",
   "cspChecked": true

@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Stratum 是 Rust-first 的 Agent Runtime 和工作流编排系统；当前 Web 产品是面向使用者的 Agent OS 对话界面。
   当前公开产品路径只有 /chat，根路由 / 直接进入 /chat；画布是未来独立能力。
-  PRODUCT.md 是产品范围与语气的权威来源，stratum-web/DESIGN.md 是视觉系统的权威来源，相关 AGENTS.md 是实现约束的权威来源。
+  PRODUCT.md 是产品范围与语气的权威来源，stratum-site/DESIGN.md 是视觉系统的权威来源，相关 AGENTS.md 是实现约束的权威来源。
   前端颜色通过 app/app.css 中的标准 shadcn 语义 Token 管理，具体组件遵循 Tailwind utility-first。
   后端 API、事件协议、真实 Agent 状态、审批、恢复、取消和历史行为不得因视觉变更退化。
 

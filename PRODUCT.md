@@ -57,8 +57,8 @@ Stratum 的差异不是聊天外观，而是对持续 Agent 执行的产品化�
 ## Evidence on Hand
 
 - Stratum 标志：仓库根 `strarum.svg`（注意文件名是 strarum）——卷轴环绕笔毫的书法标志，原色品牌古铜 #986a34；站点资产与组件位于 `stratum-site/public/stratum.svg`、`stratum-site/app/icon.svg`、`stratum-site/components/ui/stratum-mark.tsx`（currentColor，调用方给色）。早先的「筹」字章占位已退役。
-- 现有对话、历史恢复、Agent/模型选择、思考展开、审批、取消和重连实现位于 `stratum-web/app`。
-- 本体管理前端实现位于 `stratum-web/app/(site)/ontologies`、`stratum-web/components/stratum/ontology` 与 `stratum-web/features/ontology-editor`，契约见 `docs/ontology/API.md`；后端集成未完成。
+- 对话、历史恢复、Agent/模型选择、思考展开、审批、取消和重连的旧实现已随 `stratum-web` 一并删除（git 历史可查）；新前端为 `stratum-site`，尚未接入 Runtime。
+- 本体管理前端旧实现已随 `stratum-web` 一并删除（git 历史可查），契约见 `docs/ontology/API.md`；后端集成未完成。
 - 产品没有可公开使用的客户案例、用量数据、定价、测试背书或市场声明；未来页面不得自行补造。
 - 先前的暗色节点式视觉参考不再具有约束力，相关图片已随旧设计一并废弃。
 

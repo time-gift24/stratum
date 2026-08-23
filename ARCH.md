@@ -75,7 +75,7 @@ flowchart TB
 
 ### 1. Web 接入与控制面
 
-`stratum-web` 和 `stratum-api` 对外提供对话、工作流编辑、运行控制、审批、历史查询和 SSE 事件流。
+`stratum-site` 和 `stratum-api` 对外提供对话、工作流编辑、运行控制、审批、历史查询和 SSE 事件流。
 
 控制面管理 Session 以及 Agent、Workflow、Skill 和 Extension 的定义与发布版本，并负责身份、权限、Secret 引用和能力注册。Provider、Model、credential 与当前 Agent definition 只存在于独立 Studio PostgreSQL；配置和文件不 seed、不覆盖也不回退。`AgentId` 标识 `agents` 中一个不可变 template 版本，`AgentRuntimeId` 标识 `agent_states` 中一个可跨多个 Turn 的长期运行聚合；多个 runtime 可以 pin 同一个 Agent。AgentRuntime 可以在没有活跃操作时修改自己的 `model_config`；新 Turn 接受后会把该完整 `ModelConfig` 保存为该 runtime 后续使用的值。一个 Turn 开始后，其 Agent、Skill 集、Extension 集、Hook Handler 顺序、模型配置和工具集指纹保持不变，恢复也必须使用原 Turn 固定的配置。
 
@@ -188,7 +188,7 @@ Session → 可选 Workflow Node → Agent Turn → LLM / Tool / Hook
 | Studio authoring/runtime catalog | `stratum-studio` |
 | 实时 tail 与 kernel sink 合同 | `stratum-infra` |
 | HTTP API 与运行时组合 | `stratum-api` |
-| Web 产品 | `stratum-web` |
+| Web 产品 | `stratum-site` |
 | 工作流引擎 | `stratum-workflow` 逻辑模块 |
 | Hook 运行时 | `stratum-hook` 逻辑模块 |
 | Deno/Python 扩展宿主 | `stratum-extension-host` 逻辑模块 |

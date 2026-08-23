@@ -87,7 +87,7 @@ stock `config.docker.toml` 因 API 在容器内绑定 `0.0.0.0` 而设置 `manag
 
    ```sh
    (cd .stratum/alpha && cargo run --manifest-path ../../Cargo.toml -p stratum-api)
-   pnpm --dir stratum-web dev -- -p 5173
+   pnpm --dir stratum-site dev -- -p 5173
    ```
 
 5. 在 `http://localhost:5173/studio` 按 Provider → Model → Agent definition 完成上述显式写入。停止本地 API/Web 进程，但不要删除 Compose volume。
