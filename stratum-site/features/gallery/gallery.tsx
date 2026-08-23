@@ -13,6 +13,7 @@ import { LanguageToggle } from "@/components/ui/language-toggle";
 import { NavTree } from "@/components/ui/nav-tree";
 import { PromptBox } from "@/components/ui/prompt-box";
 import { SectionTitle } from "@/components/ui/section";
+import { StratumMark } from "@/components/ui/stratum-mark";
 import { TerminalCard } from "@/components/ui/terminal-card";
 import { TraceRibbon } from "@/components/ui/trace-ribbon";
 import { useLanguage } from "@/lib/i18n";
@@ -201,6 +202,17 @@ export function Gallery(): ReactNode {
             titleA={t.mechanism.titleA}
             accent={t.mechanism.titleAccent}
           />
+        </Exhibit>
+
+        {/* 品牌标志 */}
+        <Exhibit label="StratumMark">
+          <div className="flex items-end gap-8">
+            <StratumMark className="text-brand h-16 w-16" />
+            <StratumMark className="h-8 w-8 text-ink" />
+            <span className="rounded-lg bg-abyss p-2">
+              <StratumMark className="h-8 w-8 text-bone" />
+            </span>
+          </div>
         </Exhibit>
 
         {/* 导航树 */}

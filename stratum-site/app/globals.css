@@ -23,6 +23,7 @@
   --color-seal: #b24731; /* 朱砂：审批标记、关键强调、focus ring */
   --color-seal-deep: #8f3722;
   --color-bronze: #be9563; /* 古铜：运行态、轨迹线、暗部点缀 */
+  --color-brand: #986a34; /* 品牌古铜：Stratum 标志原色（strarum.svg），比 bronze 深一档 */
   --color-box: #f4f3f0; /* 输入盒：白偏灰，与白色 chip 形成层级 */
 
   /* ---- 字体 ----
@@ -65,6 +66,8 @@
   /* ---- 圆角：流体世界是有机的，不用硬角 ---- */
   --radius-card: 20px;
   --radius-pill: 999px;
+  /* 顶栏条：Navbar12 量级（14px）——框架 chrome 不用全圆 pill（用户明确：整体圆角过圆，nav 收敛） */
+  --radius-nav: 14px;
 
   /* ---- 动效：流体量级 ---- */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1); /* 出场：快起缓落，像墨入水 */

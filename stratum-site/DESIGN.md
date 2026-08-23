@@ -169,8 +169,9 @@ components:
 - **State:** 状态点用色点表达——古铜运行中、朱砂待审批；静止状态无色点。
 
 ### Navigation
-- 落地页顶栏：页顶纯文字（透明无玻璃），向下滚动后渐变为磨砂悬浮 pill——纸面态 paper 72% 玻璃 + 墨色 8% 描边，滚动进入 abyss 渐变带时反相为 abyss 62% 玻璃 + 骨白 12% 描边（视口中线阈值，`page.tsx` 渐变 stop 必须一起调）。
-- App 顶栏（/conversation）：常驻 paper 60% 同色系玻璃 + 墨色 8% 描边 + shadow-band 下缘分隔阴影（app chrome 常显，不做滚动显隐）；玻璃色随场色，靠 blur 磨内容而非色差。
+- 布局取 React Bits Pro Navbar 12：品牌左（Stratum 标志 `StratumMark` + 字标；标志原色品牌古铜 `--color-brand` #986a34，「筹」字章占位已退役）/ 动作右，固定 h-12、rounded-nav（14px，新增 token——框架 chrome 不用全圆 pill，用户明确整体圆角过圆、nav 收敛）。
+- 落地页顶栏：页顶纯文字（透明无玻璃），向下滚动后渐变为磨砂悬浮条——纸面态 paper 72% 玻璃 + 墨色 8% 描边，滚动进入 abyss 渐变带时反相为 abyss 62% 玻璃 + 骨白 12% 描边（视口中线阈值，`page.tsx` 渐变 stop 必须一起调，禁止改成进入即磨砂）。右侧 CTA「进入对话」（纸面墨底 / 深处骨白底反相）；移动端为 origin-top 下拉菜单（Navbar 12 语法）。
+- App 顶栏：常驻 paper 60% 同色系玻璃 + 墨色 8% 描边 + shadow-band 下缘分隔（app chrome 常显，不做滚动显隐），进入工作区时 38% → 100% 展开；由 (workspace) 路由组 AppShell 持久挂载，对话 ↔ 设置切换不重放入场动画（用户明确）；业务导航（对话 / 设置 下拉，模型 → /settings?tab=models）靠左跟随品牌，当前路由落 layoutId 滑动底标（ink 6%）。
 
 ### App 面（/conversation）
 - 地色与落地页浅色端同为 paper（#edeae4 浅暖灰，2026-08 并轨）——Operate 场景中性地，让输入盒/白色 chip 成为最亮层级。
@@ -181,7 +182,7 @@ components:
 - **两态同坐标契约（用户明确要求，禁止破坏）：** 切换折叠时任何图标的位置不动——两态一律左锚定 px-3、图标槽左缘 12px、图标中线 x=32（12px 左缘在 64px 轨内天然居中；禁用 items-center/justify-center 居中，居中会随宽度动画摆动产生「弹出」感）；纵向行高/行距/小节间距两态一致，折叠时小节标签以同高占位（h-4 + mb-2 = 24px）。
 - **Hover:** 朱砂 6% 底 + 朱砂文字（图标跟随）；层级为 ink-soft 静止 → 朱砂 6% 悬浮 → 朱砂 8% 选中。
 - **Active:** 朱砂文字 + 朱砂 8% tinted 底 pill——扁平列无朱砂标，导航选中态是朱砂的正当岗位（不计入装饰配额）。
-- **Collapsed:** 收成 64px 图标轨，标签以同高占位、徽标隐去；所有可点单元统一为 40×40 方格居中（含顶部字章开关），无条目的空小节整节隐去，悬停给 title。
+- **Collapsed:** 收成 64px 图标轨，标签以同高占位、徽标隐去；所有可点单元统一为 40×40 方格居中，无条目的空小节整节隐去，悬停给 title；折叠开关独立于 NavTree——钉在侧栏右上角（right-3 两态一致，宽度动画时随右缘连续滑动，终态落在轨内 12px 槽位）。
 
 ### Terminal Card（深处签名组件）
 - 8px 圆角、abyss-raise 地、Chivo Mono；命令行前缀 `$` 用朱砂，注释行用 fog；右上角三个窗控点。

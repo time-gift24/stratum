@@ -2,141 +2,36 @@
 
 /**
  * App 侧栏：NavTree 组件驱动，位于顶栏之下（上下结构）。
- * 布局：顶部「筹」字章即折叠开关（logo 资产待补，字章为占位）——两态同一坐标、同一 40×40 方格，
- * 切换时按钮不动，hover 字章淡出、方向箭头淡入并浮出文字气泡；对话/历史在中部滚动区，资源钉在最底部；
+ * 纯展示组件——sections 由 AppShell 按路由注入（对话：新对话/历史；设置：模型）；
+ * 布局：无品牌图标行——折叠开关钉在侧栏右上角（用户明确；right-3 两态一致，
+ * 宽度动画时随右缘连续滑动，终态落在轨内 12px 槽位），顶部留白与开关槽同高，
+ * 两态导航图标坐标不变；主导航在中部滚动区，资源钉在最底部；
  * 桌面可折叠为图标轨（cookie 记忆，SSR 首帧即正确宽度），lg 以下收纳为抽屉。
  */
 import { NavTree, type NavTreeSection } from "@/components/ui/nav-tree";
+import { StratumMark } from "@/components/ui/stratum-mark";
 import { cn } from "@/lib/cn";
-import { siteConfig } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n";
-import {
-  Blocks,
-  ChevronsLeft,
-  ChevronsRight,
-  Github,
-  SquarePen,
-  X,
-} from "lucide-react";
+import { ChevronsLeft, ChevronsRight, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 const COLLAPSE_KEY = "stratum-site-sidebar-collapsed";
-
-function useMainSections(): NavTreeSection[] {
-  const { t } = useLanguage();
-  return [
-    {
-      id: "conversation",
-      items: [
-        {
-          id: "new",
-          label: t.conversation.newChat,
-          icon: <SquarePen size={15} />,
-          href: "/conversation",
-          active: true,
-        },
-      ],
-    },
-    {
-      id: "history",
-      label: t.conversation.history,
-      note: t.conversation.historyEmpty,
-      items: [],
-    },
-  ];
-}
-
-function useResourceSections(): NavTreeSection[] {
-  const { t } = useLanguage();
-  return [
-    {
-      id: "resources",
-      label: t.conversation.resources,
-      items: [
-        {
-          id: "gallery",
-          label: t.footer.gallery,
-          icon: <Blocks size={15} />,
-          href: "/components",
-        },
-        {
-          id: "github",
-          label: "GitHub",
-          icon: <Github size={15} />,
-          href: siteConfig.githubUrl,
-          external: true,
-        },
-      ],
-    },
-  ];
-}
-
-/** 品牌位。TODO(assets): 替换为正式 Stratum 标志（仓库中 SVG 已佚失）。 */
-function BrandMark(): ReactNode {
-  return (
-    <span
-      aria-hidden
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink font-display text-xs font-bold text-paper"
-    >
-      筹
-    </span>
-  );
-}
-
-/** 字章开关：两态同一坐标、同一 40×40 方格——点击切换折叠，hover 时「筹」淡出、方向箭头淡入，并浮出文字气泡。 */
-function SealToggle({
-  collapsed,
-  onToggle,
-}: {
-  collapsed: boolean;
-  onToggle: () => void;
-}): ReactNode {
-  const { t } = useLanguage();
-  const Chevron = collapsed ? ChevronsRight : ChevronsLeft;
-  return (
-    <span className="group relative flex">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={collapsed ? t.conversation.expand : t.conversation.collapse}
-        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center"
-      >
-        <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-ink font-display text-xs font-bold text-paper">
-          <span
-            aria-hidden
-            className="transition-opacity duration-200 group-hover:opacity-0"
-          >
-            筹
-          </span>
-          <Chevron
-            size={14}
-            aria-hidden
-            className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-          />
-        </span>
-      </button>
-      <span
-        aria-hidden
-        className="rounded-pill pointer-events-none absolute top-1/2 left-full ml-2 -translate-y-1/2 translate-x-1 bg-ink px-2.5 py-1 text-xs whitespace-nowrap text-paper opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-      >
-        {collapsed ? t.conversation.expand : t.conversation.collapse}
-      </span>
-    </span>
-  );
-}
 
 export function AppSidebar({
   open,
   onClose,
   initialCollapsed = false,
+  mainSections,
+  resourceSections,
 }: {
   open: boolean;
   onClose: () => void;
   /** SSR 首帧折叠态（服务端读 cookie 传入），避免挂载后恢复造成宽度跳动 */
   initialCollapsed?: boolean;
+  /** 主导航（中部滚动区）与资源导航（钉在底部），由 AppShell 按路由注入 */
+  mainSections: NavTreeSection[];
+  resourceSections: NavTreeSection[];
 }): ReactNode {
-  const mainSections = useMainSections();
-  const resourceSections = useResourceSections();
   const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -173,10 +68,23 @@ export function AppSidebar({
           aria-hidden
           className="mask-divider-y absolute inset-y-0 right-0 w-px bg-ink/10"
         />
-        {/* 字章开关两态同坐标、一律左锚定 px-3（12px 左缘在 64px 轨内天然居中），切换时按钮不动、不随宽度摆动 */}
-        <div className="mb-3 flex px-3">
-          <SealToggle collapsed={collapsed} onToggle={toggleCollapsed} />
-        </div>
+        {/* 折叠开关钉在侧栏右上角（用户明确）：right-3 两态一致——宽度动画时随右缘连续滑动，
+            终态恰好落在轨内 12px 槽位；不占导航行，图标位置契约不受影响 */}
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? t.conversation.expand : t.conversation.collapse}
+          title={collapsed ? t.conversation.expand : t.conversation.collapse}
+          className="absolute top-2 right-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-soft transition-colors duration-250 hover:bg-ink/5 hover:text-ink"
+        >
+          {collapsed ? (
+            <ChevronsRight size={16} aria-hidden />
+          ) : (
+            <ChevronsLeft size={16} aria-hidden />
+          )}
+        </button>
+        {/* 顶部留白带：与开关槽同高（40+12），两态导航图标 y 坐标一致 */}
+        <div aria-hidden className="mb-3 h-10 shrink-0" />
         <div className="flex-1 overflow-y-auto">
           <NavTree
             sections={mainSections}
@@ -208,7 +116,7 @@ export function AppSidebar({
             className="shadow-card absolute inset-y-0 left-0 flex w-72 flex-col bg-white"
           >
             <div className="flex items-center justify-between px-4 py-4">
-              <BrandMark />
+              <StratumMark className="text-brand h-7 w-7" />
               <CloseButton onClose={onClose} closeRef={closeRef} />
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">
