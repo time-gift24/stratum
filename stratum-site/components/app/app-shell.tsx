@@ -10,76 +10,49 @@
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { AppTopBar } from "@/components/app/app-top-bar";
 import type { NavTreeSection } from "@/components/ui/nav-tree";
-import { siteConfig } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n";
-import { Blocks, Boxes, Github, SquarePen } from "lucide-react";
+import { Boxes, SquarePen } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-function useWorkspaceSections(pathname: string): {
-  main: NavTreeSection[];
-  resources: NavTreeSection[];
-} {
+function useWorkspaceSections(pathname: string): NavTreeSection[] {
   const { t } = useLanguage();
   const settings = pathname.startsWith("/settings");
-  return {
-    main: settings
-      ? [
-          {
-            id: "settings",
-            items: [
-              {
-                id: "models",
-                label: t.settings.navModels,
-                icon: <Boxes size={15} />,
-                href: "/settings?tab=models",
-                active: true,
-              },
-            ],
-          },
-        ]
-      : [
-          {
-            id: "conversation",
-            items: [
-              {
-                id: "new",
-                label: t.conversation.newChat,
-                icon: <SquarePen size={15} />,
-                href: "/conversation",
-                active: true,
-              },
-            ],
-          },
-          {
-            id: "history",
-            label: t.conversation.history,
-            note: t.conversation.historyEmpty,
-            items: [],
-          },
-        ],
-    resources: [
-      {
-        id: "resources",
-        label: t.conversation.resources,
-        items: [
-          {
-            id: "gallery",
-            label: t.footer.gallery,
-            icon: <Blocks size={15} />,
-            href: "/components",
-          },
-          {
-            id: "github",
-            label: "GitHub",
-            icon: <Github size={15} />,
-            href: siteConfig.githubUrl,
-            external: true,
-          },
-        ],
-      },
-    ],
-  };
+  return settings
+    ? [
+        {
+          id: "settings",
+          items: [
+            {
+              id: "models",
+              label: t.settings.navModels,
+              icon: <Boxes size={15} />,
+              href: "/settings?tab=models",
+              active: true,
+            },
+          ],
+        },
+      ]
+    : [
+        {
+          id: "conversation",
+          items: [
+            {
+              id: "new",
+              label: t.conversation.newChat,
+              icon: <SquarePen size={15} />,
+              href: "/conversation",
+              active: true,
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: t.conversation.history,
+          note: t.conversation.historyEmpty,
+          items: [],
+        },
+      ];
 }
 
 export function AppShell({
@@ -102,8 +75,7 @@ export function AppShell({
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
           initialCollapsed={initialCollapsed}
-          mainSections={sections.main}
-          resourceSections={sections.resources}
+          sections={sections}
         />
         {children}
       </div>

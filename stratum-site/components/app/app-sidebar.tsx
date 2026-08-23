@@ -5,7 +5,7 @@
  * 纯展示组件——sections 由 AppShell 按路由注入（对话：新对话/历史；设置：模型）；
  * 布局：无品牌图标行——折叠开关钉在侧栏右上角（用户明确；right-3 两态一致，
  * 宽度动画时随右缘连续滑动，终态落在轨内 12px 槽位），顶部留白与开关槽同高，
- * 两态导航图标坐标不变；主导航在中部滚动区，资源钉在最底部；
+ * 两态导航图标坐标不变；主导航在中部滚动区（资源区已按用户要求移除）；
  * 桌面可折叠为图标轨（cookie 记忆，SSR 首帧即正确宽度），lg 以下收纳为抽屉。
  */
 import { NavTree, type NavTreeSection } from "@/components/ui/nav-tree";
@@ -21,16 +21,14 @@ export function AppSidebar({
   open,
   onClose,
   initialCollapsed = false,
-  mainSections,
-  resourceSections,
+  sections,
 }: {
   open: boolean;
   onClose: () => void;
   /** SSR 首帧折叠态（服务端读 cookie 传入），避免挂载后恢复造成宽度跳动 */
   initialCollapsed?: boolean;
-  /** 主导航（中部滚动区）与资源导航（钉在底部），由 AppShell 按路由注入 */
-  mainSections: NavTreeSection[];
-  resourceSections: NavTreeSection[];
+  /** 主导航 sections，由 AppShell 按路由注入 */
+  sections: NavTreeSection[];
 }): ReactNode {
   const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -87,14 +85,7 @@ export function AppSidebar({
         <div aria-hidden className="mb-3 h-10 shrink-0" />
         <div className="flex-1 overflow-y-auto">
           <NavTree
-            sections={mainSections}
-            collapsed={collapsed}
-            ariaLabel={t.conversation.navAria}
-          />
-        </div>
-        <div className="shrink-0 pt-3">
-          <NavTree
-            sections={resourceSections}
+            sections={sections}
             collapsed={collapsed}
             ariaLabel={t.conversation.navAria}
           />
@@ -121,14 +112,7 @@ export function AppSidebar({
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">
               <NavTree
-                sections={mainSections}
-                onNavigate={onClose}
-                ariaLabel={t.conversation.navAria}
-              />
-            </div>
-            <div className="shrink-0 py-3">
-              <NavTree
-                sections={resourceSections}
+                sections={sections}
                 onNavigate={onClose}
                 ariaLabel={t.conversation.navAria}
               />

@@ -3,7 +3,6 @@
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { StratumMark } from "@/components/ui/stratum-mark";
 import { cn } from "@/lib/cn";
-import { siteConfig } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -129,22 +128,13 @@ export function SiteNav(): ReactNode {
             ))}
           </nav>
 
-          {/* 右侧动作 */}
+          {/* 右侧动作：CTA 在前，语言切换钉最右（用户明确）；GitHub 入口已按用户要求从 nav 移除（footer 保留） */}
           <div
             className={cn(
               "ml-auto flex items-center gap-1.5 transition-colors duration-300 sm:ml-0",
               deep ? "text-bone" : "text-ink",
             )}
           >
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="tracking-label hidden rounded-lg px-2.5 py-1.5 font-mono text-xs uppercase opacity-70 transition-opacity duration-250 hover:opacity-100 md:inline-flex"
-            >
-              {t.nav.github}
-            </a>
-            <LanguageToggle />
             <Link
               href="/conversation"
               className={cn(
@@ -157,6 +147,7 @@ export function SiteNav(): ReactNode {
               {t.nav.cta}
               <ArrowRight size={13} aria-hidden />
             </Link>
+            <LanguageToggle />
             <button
               type="button"
               aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
@@ -211,15 +202,6 @@ export function SiteNav(): ReactNode {
                       {a.label}
                     </a>
                   ))}
-                  <a
-                    href={siteConfig.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => setOpen(false)}
-                    className="tracking-label flex h-10 items-center rounded-lg px-3 font-mono text-xs text-ink uppercase transition-colors duration-250 hover:bg-paper-dim"
-                  >
-                    {t.nav.github}
-                  </a>
                 </nav>
                 <Link
                   href="/conversation"

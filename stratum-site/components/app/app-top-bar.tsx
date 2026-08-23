@@ -10,7 +10,6 @@
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { StratumMark } from "@/components/ui/stratum-mark";
 import { cn } from "@/lib/cn";
-import { siteConfig } from "@/lib/config";
 import { useLanguage } from "@/lib/i18n";
 import { easeFluid } from "@/lib/motion";
 import { ChevronDown, Menu } from "lucide-react";
@@ -182,16 +181,8 @@ export function AppTopBar({ onMenuClick }: AppTopBarProps): ReactNode {
             </div>
           </nav>
 
-          {/* 右侧动作 */}
-          <div className="ml-auto flex items-center gap-1.5 text-ink sm:ml-0">
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="tracking-label hidden rounded-lg px-2.5 py-1.5 font-mono text-xs uppercase opacity-70 transition-opacity duration-250 hover:opacity-100 md:inline-flex"
-            >
-              {t.nav.github}
-            </a>
+          {/* 右侧动作：语言切换钉最右；GitHub 入口已按用户要求从 nav 移除（footer 保留） */}
+          <div className="ml-auto flex items-center gap-1.5 text-ink">
             <LanguageToggle />
           </div>
         </div>
