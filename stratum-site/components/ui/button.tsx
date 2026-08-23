@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import type { ComponentProps, ReactNode } from "react";
 
 const base =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-pill font-semibold transition-[background-color,color,box-shadow,transform] duration-250 ease-fluid hover:-translate-y-0.5 hover:shadow-button-hover active:translate-y-0 active:shadow-none";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,color,box-shadow,transform] duration-250 ease-fluid hover:-translate-y-0.5 hover:shadow-button-hover active:translate-y-0 active:shadow-none";
 
 const variants = {
   /** 墨地纸字，hover 钤印红 */

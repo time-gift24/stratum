@@ -14,7 +14,8 @@ colors:
   seal: "#b24731"
   seal-deep: "#8f3722"
   bronze: "#be9563"
-  box: "#f4f3f0"
+  jade: "#35694b"
+  jade-wash: "#dfe7da"
   app: "#edeae4"
 typography:
   display:
@@ -43,6 +44,7 @@ typography:
     fontWeight: 500
     letterSpacing: "0.22em"
 rounded:
+  nav: "14px"
   card: "20px"
   pill: "999px"
 spacing:
@@ -52,7 +54,7 @@ components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.nav}"
     padding: "16px 32px"
   button-primary-hover:
     backgroundColor: "{colors.seal}"
@@ -100,7 +102,7 @@ components:
 
 ### Named Rules
 **The One Seal Rule.** 朱砂的 UI 强调在任何一屏内最多两处（熔墨背景的红芯是材质肌理，不计入配额）。它是钤印，不是高亮笔；大面积红色块永远禁止。
-**The No-Green Rule.** 全站禁止绿色系（含青绿、磷青、荧光绿）。运行态用古铜，审批态用朱砂，成功/同步态无色点——红绿并置在本品牌语境是事故。
+**The No-Green Rule.** 全站禁止绿色系（含青绿、磷青、荧光绿）。运行态用古铜，审批态用朱砂——红绿并置在本品牌语境是事故。唯一例外是**松绿 Jade**（#35694B + 浅底 #DFE7DA）：只用于连接测试成功这类"探针回活"的小面积读数徽章，像纸面上的一小片苔色；不扩散到按钮、链接或任何行动色。
 **The Dive Rule.** 地色变化只沿垂直潜程发生（paper → abyss → paper），同一视口内禁止明暗地块拼接。
 
 ## Typography
@@ -143,19 +145,20 @@ components:
 
 ## Shapes
 
-有机圆润：卡片 20px 圆角，一切交互件（按钮、输入、chip）全圆角 pill。禁止直角卡片、hairline 边框堆叠和硬分割线；分隔靠留白与色调过渡。唯一的"硬"元素是终端命令卡的 8px 圆角——它引用终端的器物感。
+有机圆润但有纪律：圆角标尺以 nav chrome（14px）为基准单源派生（shadcn 式）——`--radius-nav: 14px` 是控件基准，`rounded-lg` = 14px（按钮、输入、列表行）、`rounded-md` = 10px（徽章、小元素）、`rounded-sm` = 8px（小图标钮）；卡片 20px；pill（999px）只留给真正的胶囊（chip、状态点、圆形发送钮）。禁止直角卡片、hairline 边框堆叠和硬分割线；分隔靠留白与色调过渡。
 
 ## Components
 
 ### Buttons
-- **Shape:** 全圆角 pill（999px）。
+- **Shape:** 控件圆角 14px（`rounded-lg`，与 nav 同源）。
 - **Primary:** 墨地纸字（ink on paper），padding 16px 32px，字重 600；hover 变朱砂并上浮 2px，transition 250ms ease-fluid。
 - **Ghost:** 透明地 + 1px 墨色 25% 描边，hover 描边转实。
 - **Focus:** 2px 朱砂 outline，offset 3px，全站统一。
 
 ### Prompt Box（首屏签名组件）
-- **Style:** 白偏灰（box #f4f3f0）85% 透明 + backdrop blur 的卡片盒（20px 圆角、pill 大阴影浮于墨场之上）；盒外不再有任何可见承载结构（无渐变带、无边框板），直接浮于页面；上部自动长高 textarea（封顶 200px），下部工具行：模型 Dropdown + 联网开关（朱砂 8% 为开）+ 建议 Dropdown——工具按钮一律白底 + chip 软阴影从盒面浮起，禁止用 paper-dim 实色（与盒底糊成一片）；右侧实时字数（mono tabular）+ 朱砂圆形发送钮（hover 转 Seal Deep，执行中即停止钮，空内容禁用为纸凹灰）。
-- **Behavior:** Enter 发送 / Shift+Enter 换行（兼容中文输入法组词）；空内容发送禁用；建议点选即填入；提交携带任务描述跳转 `/conversation`（宿主可用 onSubmit 接管）。聚焦只加深阴影，不画外框。
+- **Style:** 纸凹（paper-dim）90% 透明 + backdrop blur 的凹陷盒地（20px 圆角、pill 大阴影浮于墨场之上），与设置页卡片同一材质语言；盒外不再有任何可见承载结构（无渐变带、无边框板），直接浮于页面；上部自动长高 textarea（封顶 200px），下部工具行只有模型选择器——纸（paper）底 chip 从盒面浮起；右侧实时字数（mono tabular）+ 朱砂圆形发送钮（hover 转 Seal Deep，执行中即停止钮，空内容禁用为纸面灰）。
+- **Model Picker:** 数据是 Studio 编目的真实 provider:model（`useModelTargets`：providers → 并行 models；localStorage `stratum:model-target:v1` 持久化）；选项行 = 模型名 + Provider 展示名副标，选中项以稳定 key（`provider/model`）判别；加载中显示 mono 占位 chip，编目为空/不可达时选择器变为「配置模型 →」入口 chip 直达 /settings——空态本身是路标，不写解释句。
+- **Behavior:** Enter 发送 / Shift+Enter 换行（兼容中文输入法组词）；空内容发送禁用；提交携带任务描述与模型目标跳转 `/conversation?task=…&model=provider/model`（宿主可用 onSubmit 接管）。聚焦只加深阴影，不画外框。
 - **Dropdown（派生公共组件）:** paper 地 + card 阴影的 listbox，完整键盘导航（↑↓/Home/End/Enter/Esc/Tab），选中项朱砂勾。
 
 ### Cards / Containers

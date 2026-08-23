@@ -19,6 +19,8 @@ import {
 export type DropdownOption = {
   name: string;
   hint?: string;
+  /** 稳定选中键：name 可能跨组重复（如同名模型），选中与回值以 key 为准 */
+  key?: string;
 };
 
 type DropdownProps = {
@@ -28,6 +30,8 @@ type DropdownProps = {
   onChange: (next: string) => void;
   icon?: ReactNode;
   triggerMaxWidth?: string;
+  /** 触发器展示文本（默认展示 value 本身） */
+  display?: string;
 };
 
 export function Dropdown({
@@ -37,6 +41,7 @@ export function Dropdown({
   onChange,
   icon,
   triggerMaxWidth,
+  display,
 }: DropdownProps): ReactNode {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
@@ -88,7 +93,8 @@ export function Dropdown({
   };
 
   const select = (index: number) => {
-    onChange(options[index].name);
+    const option = options[index];
+    onChange(option.key ?? option.name);
     close();
   };
 
@@ -151,7 +157,7 @@ export function Dropdown({
           )}
         >
           {options.map((item, index) => {
-            const selected = item.name === value;
+            const selected = (item.key ?? item.name) === value;
             return (
               <button
                 key={item.name}
@@ -163,7 +169,7 @@ export function Dropdown({
                 onClick={() => select(index)}
                 onPointerEnter={() => setActive(index)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors duration-250",
+                  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-left transition-colors duration-250",
                   index === active ? "bg-paper-dim" : "bg-transparent",
                 )}
               >
@@ -194,11 +200,11 @@ export function Dropdown({
         aria-label={`${label}: ${value}`}
         onClick={() => (open ? close() : openMenu(0, true))}
         onKeyDown={onTriggerKeyDown}
-        className="rounded-pill shadow-chip hover:shadow-chip-hover inline-flex h-9 cursor-pointer items-center gap-1.5 bg-white px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-[background-color,color,transform] duration-250 ease-fluid hover:text-ink active:scale-97"
+        className="rounded-pill shadow-chip hover:shadow-chip-hover inline-flex h-9 cursor-pointer items-center gap-1.5 bg-paper px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-[background-color,color,transform] duration-250 ease-fluid hover:text-ink active:scale-97"
       >
         {icon}
         <span className={cn("truncate", triggerMaxWidth)}>
-          {value || label}
+          {display ?? (value || label)}
         </span>
         <ChevronDown
           size={14}

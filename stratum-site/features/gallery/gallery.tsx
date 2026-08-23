@@ -17,7 +17,7 @@ import { StratumMark } from "@/components/ui/stratum-mark";
 import { TerminalCard } from "@/components/ui/terminal-card";
 import { TraceRibbon } from "@/components/ui/trace-ribbon";
 import { useLanguage } from "@/lib/i18n";
-import { Blocks, MessageSquarePlus, Sparkles } from "lucide-react";
+import { Blocks, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -34,6 +34,8 @@ const COLOR_TOKENS = [
   "seal",
   "seal-deep",
   "bronze",
+  "jade",
+  "jade-wash",
 ] as const;
 
 /** 展区框：mono 标签 + 实拍区。dark 用于深处语境的组件。 */
@@ -102,7 +104,7 @@ export function Gallery(): ReactNode {
             {COLOR_TOKENS.map((token) => (
               <div key={token}>
                 <div
-                  className="h-16 rounded-xl"
+                  className="h-16 rounded-lg"
                   style={{ backgroundColor: `var(--color-${token})` }}
                 />
                 <p className="mt-2 font-mono text-xs text-ink-soft">{token}</p>
@@ -264,16 +266,13 @@ export function Gallery(): ReactNode {
           <div className="flex flex-wrap items-center gap-3">
             <Dropdown
               label="模型"
-              options={t.conversation.models}
-              value={t.conversation.models[0].name}
+              options={[
+                { key: "deepseek/deepseek-v4-flash", name: "deepseek-v4-flash", hint: "DeepSeek" },
+                { key: "deepseek/deepseek-v4-pro", name: "deepseek-v4-pro", hint: "DeepSeek" },
+              ]}
+              value="deepseek/deepseek-v4-flash"
+              display="deepseek-v4-flash"
               onChange={() => {}}
-            />
-            <Dropdown
-              label={t.conversation.suggestionsLabel}
-              options={t.hero.suggestions.map((s) => ({ name: s }))}
-              value=""
-              onChange={() => {}}
-              icon={<Sparkles size={14} aria-hidden />}
             />
           </div>
         </Exhibit>

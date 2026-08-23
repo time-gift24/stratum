@@ -13,7 +13,9 @@ import { useState, type ReactNode } from "react";
 export function ConversationShell(): ReactNode {
   const { t } = useLanguage();
   const [messages, setMessages] = useState<string[]>([]);
-  const taskParam = useSearchParams().get("task") ?? "";
+  const searchParams = useSearchParams();
+  const taskParam = searchParams.get("task") ?? "";
+  const modelParam = searchParams.get("model") ?? undefined;
 
   return (
     <main
@@ -51,6 +53,7 @@ export function ConversationShell(): ReactNode {
       <div className="sticky bottom-0 mx-auto flex w-full max-w-3xl justify-center pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <PromptBox
           initialValue={taskParam}
+          initialTarget={modelParam}
           onSubmit={(task) => {
             if (task) setMessages((prev) => [...prev, task]);
           }}

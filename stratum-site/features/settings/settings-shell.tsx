@@ -397,7 +397,9 @@ export function SettingsShell(): ReactNode {
                                   "shrink-0 font-mono text-xs",
                                   latency === "error"
                                     ? "text-seal"
-                                    : "text-ink-soft",
+                                    : latency !== undefined
+                                      ? "rounded-md bg-jade-wash px-1.5 py-0.5 font-medium text-jade"
+                                      : "text-ink-soft",
                                 )}
                               >
                                 {latency === "error"
