@@ -8,7 +8,6 @@
  */
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/cn";
 import { useLanguage } from "@/lib/i18n";
 import {
@@ -367,14 +366,6 @@ export function SettingsShell(): ReactNode {
                           )}
                         </button>
                       </div>
-                    </div>
-
-                    <div>
-                      <Chip tone="paper">
-                        {entry.view.credential_configured
-                          ? t.settings.credentialOk
-                          : t.settings.credentialMissing}
-                      </Chip>
                     </div>
 
                     {/* 模型：独立子资源，行内增删与真实消息测试 */}

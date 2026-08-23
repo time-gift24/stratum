@@ -5,7 +5,7 @@
  * rounded-nav（14px，框架 chrome 不用全圆 pill）；业务导航（对话 / 设置下拉）靠左跟随品牌（用户明确）。
  * 常驻 paper/60 同色系玻璃 + shadow-band 下缘分隔，进入工作区时从 38% 丝滑展开到全宽（ease-fluid 0.9s）；
  * 由 (workspace) 路由组的 AppShell 持久挂载，对话 ↔ 设置切换不重放入场动画（用户明确要求）。
- * 设置下拉：模型 → /settings?tab=models（Provider CRUD）。
+ * 设置项：点击直跳 /settings，hover/聚焦展开下拉（模型 → /settings?tab=models）。
  */
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { StratumMark } from "@/components/ui/stratum-mark";
@@ -51,6 +51,11 @@ export function AppTopBar({ onMenuClick }: AppTopBarProps): ReactNode {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [settingsOpen]);
+
+  // 路由变化后收起菜单（hover 场景 pointerleave 会兜底，这里覆盖键盘导航）
+  useEffect(() => {
+    queueMicrotask(() => setSettingsOpen(false));
+  }, [pathname]);
 
   const conversationActive = pathname.startsWith("/conversation");
   const settingsActive = pathname.startsWith("/settings");
@@ -114,12 +119,22 @@ export function AppTopBar({ onMenuClick }: AppTopBarProps): ReactNode {
               {conversationActive ? activePill : null}
               <span className="relative">{t.conversation.title}</span>
             </Link>
-            <div ref={settingsRef} className="relative">
-              <button
-                type="button"
+            <div
+              ref={settingsRef}
+              className="relative"
+              onPointerEnter={() => setSettingsOpen(true)}
+              onPointerLeave={() => setSettingsOpen(false)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setSettingsOpen(false);
+                }
+              }}
+            >
+              <Link
+                href="/settings"
                 aria-haspopup="menu"
                 aria-expanded={settingsOpen}
-                onClick={() => setSettingsOpen((v) => !v)}
+                onFocus={() => setSettingsOpen(true)}
                 className={cn(
                   navItemClass,
                   settingsActive
@@ -139,43 +154,45 @@ export function AppTopBar({ onMenuClick }: AppTopBarProps): ReactNode {
                     )}
                   />
                 </span>
-              </button>
+              </Link>
               <AnimatePresence>
                 {settingsOpen ? (
-                  <motion.div
-                    role="menu"
-                    aria-label={t.settings.title}
-                    initial={
-                      reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }
-                    }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={
-                      reduce
-                        ? { opacity: 0, transition: { duration: 0.14 } }
-                        : {
-                            opacity: 0,
-                            y: -4,
-                            scale: 0.98,
-                            transition: { duration: 0.16 },
-                          }
-                    }
-                    transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-                    className="rounded-nav shadow-card absolute top-full left-1/2 z-30 mt-2 w-56 origin-top -translate-x-1/2 border border-ink/8 bg-paper p-1.5"
-                  >
-                    <Link
-                      role="menuitem"
-                      href="/settings?tab=models"
-                      onClick={() => setSettingsOpen(false)}
-                      className="flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors duration-250 hover:bg-paper-dim"
+                  <div className="absolute top-full left-1/2 z-30 w-56 -translate-x-1/2 pt-2">
+                    <motion.div
+                      role="menu"
+                      aria-label={t.settings.title}
+                      initial={
+                        reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }
+                      }
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={
+                        reduce
+                          ? { opacity: 0, transition: { duration: 0.14 } }
+                          : {
+                              opacity: 0,
+                              y: -4,
+                              scale: 0.98,
+                              transition: { duration: 0.16 },
+                            }
+                      }
+                      transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+                      className="rounded-nav shadow-card origin-top border border-ink/8 bg-paper p-1.5"
                     >
-                      <span className="text-sm font-medium text-ink">
-                        {t.settings.tabs.models}
-                      </span>
-                      <span className="text-xs text-ink-soft">
-                        {t.settings.modelsHint}
-                      </span>
-                    </Link>
-                  </motion.div>
+                      <Link
+                        role="menuitem"
+                        href="/settings?tab=models"
+                        onClick={() => setSettingsOpen(false)}
+                        className="flex flex-col gap-0.5 rounded-lg px-3 py-2 transition-colors duration-250 hover:bg-paper-dim"
+                      >
+                        <span className="text-sm font-medium text-ink">
+                          {t.settings.tabs.models}
+                        </span>
+                        <span className="text-xs text-ink-soft">
+                          {t.settings.modelsHint}
+                        </span>
+                      </Link>
+                    </motion.div>
+                  </div>
                 ) : null}
               </AnimatePresence>
             </div>
