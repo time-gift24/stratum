@@ -12,7 +12,8 @@
 ## 结构
 
 - `app/`：路由与全局。`globals.css` 只允许 token（`@theme`）、base reset、跨页面基础规则（自定义 base 规则必须放进 `@layer base`，否则非层叠样式会压掉 utilities——focus ring 曾因此被错误激活）。路由：`/`（落地页）、`/components`（组件展示页）、`(workspace)/conversation`（主对话区）、`(workspace)/settings`（设置·模型）。
-- `lib/`：`content.ts`（双语字典，zh 为形状权威，en 必须逐 key 对齐）、`lang.ts`（语言解析纯函数：cookie 优先、Accept-Language 首条目兜底）、`i18n.tsx`（语言上下文，切换同时写 localStorage + cookie 并同步 `document.documentElement.lang`）、`motion.tsx`（reduced-motion + variants/缓动尺度）、`config.ts`（外链常量，GitHub URL 在此替换）、`cn.ts`。
+- `lib/`：`content.ts`（双语字典，zh 为形状权威，en 必须逐 key 对齐）、`lang.ts`（语言解析纯函数：cookie 优先、Accept-Language 首条目兜底）、`i18n.tsx`（语言上下文，切换同时写 localStorage + cookie 并同步 `document.documentElement.lang`）、`motion.tsx`（reduced-motion + variants/缓动尺度）、`config.ts`（外链常量，GitHub URL 在此替换）、`studio/client.ts`（Studio 管理面 typed client：ETag 为一等公民——单资源读写返回 `Versioned<T>`，条件写显式回传 etag；错误收敛为 `StudioError`，code 保留后端稳定判别码，violations/blockers 保留结构）、`cn.ts`。
+- `app/api/studio/[...path]/route.ts`：Studio 管理面同源代理（管理 API 是 loopback 设计，浏览器直连有 CORS 问题），上游取 `STRATUM_API_URL`（默认 `http://127.0.0.1:8080`），只透传 content-type/if-match 入与 content-type/etag/location 出，永不缓存；上游不可达映射为 503 `studio_store_unavailable`。
 - 首语言与侧栏折叠态都在服务端经 cookie 解析（`app/layout.tsx` / `app/(workspace)/layout.tsx`），SSR 首帧即正确——禁止改回客户端挂载后恢复（会造成整页语言闪烁 / 侧栏宽度跳动）。因此全部路由是动态渲染（ƒ），这是有意取舍。
 - `components/ui/`：基础组件（button / card / chip / section / prompt-box / trace-ribbon / terminal-card / language-toggle），shadcn 式写法：数据走 props、变体走 variant map、样式只消费语义 token。
 - `components/react-bits/molten-metal.tsx`：React Bits 底稿（ogl shader，MIT），TS 化 + 背景场适配（指针监听挂 window、容器 pointer-events-none）。
@@ -21,7 +22,7 @@
 - `components/app/`：app 外壳（app-shell / app-top-bar / app-sidebar）。`(workspace)` 路由组（/conversation、/settings）由 AppShell 持有全部共享 chrome（用户明确：每个页面都有左侧边栏，侧栏是高度复用组件）——顶栏持久挂载，对话 ↔ 设置切换不重放 38% → 100% 入场展开动画；侧栏由 AppShell 按路由注入 sections（对话：新对话/历史对话；设置：模型——GitHub/组件库资源区已按用户要求从侧栏与 nav 移除，仅 footer 保留入口），折叠态 cookie 由 `(workspace)/layout.tsx` 服务端读入，抽屉开关状态也在 AppShell（移动菜单钮全工作区可用）；AppSidebar 是纯展示组件。上下结构：顶栏在上、侧栏在下，禁止改成侧栏通顶（用户明确撤回过）。页面地色为 `bg-paper`（浅暖灰 #edeae4，与落地页浅色端同一 token，全站统一）。顶栏同为 Navbar 12 布局 + rounded-nav：paper/60 同色系玻璃（与落地页「paper 玻璃压 paper 场」同逻辑，禁止用白色玻璃造成色差），下缘用 `shadow-band` 与下方内容分割（不设 max-width，用户明确要全宽）；业务导航（对话 / 设置 下拉，模型 → `/settings?tab=models`）靠左跟随品牌（用户明确），当前路由落 layoutId 滑动底标。侧栏无品牌图标行：折叠开关钉在右上角（right-3 两态一致，宽度动画时随右缘连续滑动，终态落在轨内 12px 槽位），顶部留白与开关槽同高（40+12），两态导航图标坐标不变；折叠轨内所有可点单元统一为 40×40 方格；右侧分割线满高、上下两端各 4rem mask 对称渐隐；lg 以下收纳为抽屉（白底）。两个 nav 的右侧动作都是语言切换钉最右（用户明确；落地页 CTA 在其左）。
 - `features/landing/`：落地页四个段落（hero / mechanism / depth / final-cta），只组合组件，不承载可复用控件。
 - `features/conversation/`：主对话区内容（消息区 + PromptBox），chrome 全在 AppShell。Runtime 未接入本站点——落地页 `?task=` 预填输入框，提交只在本地追加用户消息，并明示"界面预览"；禁止伪造 agent 回复。
-- `features/settings/`：设置页模型面板（/settings）——页面无大标题、无说明性废话（用户明确），侧栏「模型」项即页签；Provider CRUD 为双列卡片网格，「新建 Provider」钉在网格上方右上角（项目级 Button + 图标），编辑走内联面板（不用 modal）；数据模型对齐 Studio 管理 API（ProviderKind = openai | deepseek 每种一条、凭据只写不读），Runtime 未接入——更改只留在本地 state。
+- `features/settings/`：设置页模型面板（/settings）——页面无大标题、无说明性废话（用户明确），侧栏「模型」项即页签；Provider CRUD 为双列卡片网格，「新建 Provider」钉在网格上方右上角（项目级 Button + 图标）。**已接入 Studio 管理面**（经 `/api/studio` 代理 + `lib/studio/client.ts`）：资源边界对齐后端——Provider（凭据只写不读，ETag 条件写）与 Model（子资源，各自 ETag）分开操作，模型在卡片行内增删、行内真实消息测试（`/test` 返回延迟）；错误态自己说话：加载骨架、失败条 + 重试、412 → 「重新加载」、409 blockers 逐条列出、422 字段错误就地显示。后端不可达时整页失败条 + 重试（诚实状态，不伪造数据）。
 - `features/gallery/`：`/components` 展示页，实拍全部 token 与公共组件；新增公共组件必须同步加展区。
 
 ## 硬性约定
