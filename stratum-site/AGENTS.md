@@ -17,7 +17,7 @@
 - `components/react-bits/molten-metal.tsx`：React Bits 底稿（ogl shader，MIT），TS 化 + 背景场适配（指针监听挂 window、容器 pointer-events-none）。
 - `components/ink-field.tsx`：全页固定熔墨背景（雾边纸色 → 深褐丝缕 → 朱砂红芯），reduced-motion 时不渲染，由 `page.tsx` 的半透明下潜渐变与 paper 底色保底。
 - `components/site-nav.tsx` / `site-footer.tsx`：站点框架。顶栏页顶为纯文字（透明无玻璃），滚动后渐变为磨砂悬浮 pill（floating/deep 两个派生布尔驱动离散 class，纸面 paper/72、深处 abyss/62 两态反相，视口中线进入 abyss 渐变带即切换，`page.tsx` 渐变 stop 与 `site-nav.tsx` 阈值必须一起调）——「滚动才出背景」是用户明确要求的效果，禁止改成进入即磨砂；也禁止 `mix-blend-difference`——中明度雾带上 blend 会失去对比度。
-- `components/app/`：app 外壳（app-top-bar / app-sidebar），上下结构：顶栏在上、侧栏在下，禁止改成侧栏通顶（用户明确撤回过）。页面地色为 `bg-paper`（浅暖灰 #edeae4，与落地页浅色端同一 token，全站统一）。顶栏为 paper/60 同色系玻璃 pill（与落地页「paper 玻璃压 paper 场」同逻辑，禁止用白色玻璃造成色差），进入时宽度从 38% 丝滑展开到全宽（ease-fluid 0.9s），下缘用 `shadow-band` 与下方内容分割（不设 max-width，用户明确要全宽）；侧栏顶部为品牌位（logo 待补，「筹」字章占位）+ 纯图标收起钮（«）；折叠为图标轨后品牌字章即展开钮（hover 时「筹」淡出、» 淡入，浮出墨底文字气泡），不再单独放展开按钮；右侧分割线满高、上下两端各 4rem mask 对称渐隐；资源区钉在侧栏最底部；lg 以下收纳为抽屉（白底）。
+- `components/app/`：app 外壳（app-top-bar / app-sidebar），上下结构：顶栏在上、侧栏在下，禁止改成侧栏通顶（用户明确撤回过）。页面地色为 `bg-paper`（浅暖灰 #edeae4，与落地页浅色端同一 token，全站统一）。顶栏为 paper/60 同色系玻璃 pill（与落地页「paper 玻璃压 paper 场」同逻辑，禁止用白色玻璃造成色差），进入时宽度从 38% 丝滑展开到全宽（ease-fluid 0.9s），下缘用 `shadow-band` 与下方内容分割（不设 max-width，用户明确要全宽）；侧栏顶部「筹」字章即折叠开关：两态同一坐标、同一 40×40 方格（展开 px-3、收起居中，方格左缘都在 12px），切换时按钮不动（用户明确要求），hover 字章淡出、方向箭头淡入并浮出墨底文字气泡，不再单独放收起/展开按钮；折叠轨内所有可点单元统一为 40×40 方格；右侧分割线满高、上下两端各 4rem mask 对称渐隐；资源区钉在侧栏最底部；lg 以下收纳为抽屉（白底）。
 - `features/landing/`：落地页四个段落（hero / mechanism / depth / final-cta），只组合组件，不承载可复用控件。
 - `features/conversation/`：主对话区外壳。Runtime 未接入本站点——落地页 `?task=` 预填输入框，提交只在本地追加用户消息，并明示"界面预览"；禁止伪造 agent 回复。
 - `features/gallery/`：`/components` 展示页，实拍全部 token 与公共组件；新增公共组件必须同步加展区。

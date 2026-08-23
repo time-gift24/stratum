@@ -2,8 +2,8 @@
 
 /**
  * App 侧栏：NavTree 组件驱动，位于顶栏之下（上下结构）。
- * 布局：顶部品牌位（logo 资产待补，先用「筹」字章占位）+ 纯图标收起钮（«）；
- * 折叠为图标轨后品牌字章即展开钮（hover 时「筹」淡出、» 淡入，并浮出文字气泡）；对话/历史在中部滚动区，资源钉在最底部；
+ * 布局：顶部「筹」字章即折叠开关（logo 资产待补，字章为占位）——两态同一坐标、同一 40×40 方格，
+ * 切换时按钮不动，hover 字章淡出、方向箭头淡入并浮出文字气泡；对话/历史在中部滚动区，资源钉在最底部；
  * 桌面可折叠为图标轨（cookie 记忆，SSR 首帧即正确宽度），lg 以下收纳为抽屉。
  */
 import { NavTree, type NavTreeSection } from "@/components/ui/nav-tree";
@@ -15,7 +15,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Github,
-  MessageSquarePlus,
+  SquarePen,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -27,12 +27,11 @@ function useMainSections(): NavTreeSection[] {
   return [
     {
       id: "conversation",
-      label: t.conversation.title,
       items: [
         {
           id: "new",
           label: t.conversation.newChat,
-          icon: <MessageSquarePlus size={15} />,
+          icon: <SquarePen size={15} />,
           href: "/conversation",
           active: true,
         },
@@ -84,53 +83,43 @@ function BrandMark(): ReactNode {
   );
 }
 
-/** 展开态收起钮：纯图标 «。 */
-function CollapseButton({ onToggle }: { onToggle: () => void }): ReactNode {
-  const { t } = useLanguage();
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={t.conversation.collapse}
-      className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill text-ink-soft transition-colors duration-250 hover:bg-seal/8 hover:text-seal"
-    >
-      <ChevronsLeft size={14} aria-hidden />
-    </button>
-  );
-}
-
-/** 折叠态品牌位：「筹」字章即展开按钮——hover 时字章淡出、» 淡入，并浮出文字气泡。 */
-function ExpandMarkButton({
+/** 字章开关：两态同一坐标、同一 40×40 方格——点击切换折叠，hover 时「筹」淡出、方向箭头淡入，并浮出文字气泡。 */
+function SealToggle({
+  collapsed,
   onToggle,
 }: {
+  collapsed: boolean;
   onToggle: () => void;
 }): ReactNode {
   const { t } = useLanguage();
+  const Chevron = collapsed ? ChevronsRight : ChevronsLeft;
   return (
     <span className="group relative flex">
       <button
         type="button"
         onClick={onToggle}
-        aria-label={t.conversation.expand}
-        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-ink font-display text-xs font-bold text-paper"
+        aria-label={collapsed ? t.conversation.expand : t.conversation.collapse}
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center"
       >
-        <span
-          aria-hidden
-          className="transition-opacity duration-200 group-hover:opacity-0"
-        >
-          筹
+        <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-ink font-display text-xs font-bold text-paper">
+          <span
+            aria-hidden
+            className="transition-opacity duration-200 group-hover:opacity-0"
+          >
+            筹
+          </span>
+          <Chevron
+            size={14}
+            aria-hidden
+            className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+          />
         </span>
-        <ChevronsRight
-          size={14}
-          aria-hidden
-          className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-        />
       </button>
       <span
         aria-hidden
         className="rounded-pill pointer-events-none absolute top-1/2 left-full ml-2 -translate-y-1/2 translate-x-1 bg-ink px-2.5 py-1 text-xs whitespace-nowrap text-paper opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100"
       >
-        {t.conversation.expand}
+        {collapsed ? t.conversation.expand : t.conversation.collapse}
       </span>
     </span>
   );
@@ -184,20 +173,9 @@ export function AppSidebar({
           aria-hidden
           className="mask-divider-y absolute inset-y-0 right-0 w-px bg-ink/10"
         />
-        <div
-          className={cn(
-            "mb-3 flex items-center",
-            collapsed ? "flex-col px-2" : "justify-between px-4",
-          )}
-        >
-          {collapsed ? (
-            <ExpandMarkButton onToggle={toggleCollapsed} />
-          ) : (
-            <>
-              <BrandMark />
-              <CollapseButton onToggle={toggleCollapsed} />
-            </>
-          )}
+        {/* 字章开关两态同坐标、一律左锚定 px-3（12px 左缘在 64px 轨内天然居中），切换时按钮不动、不随宽度摆动 */}
+        <div className="mb-3 flex px-3">
+          <SealToggle collapsed={collapsed} onToggle={toggleCollapsed} />
         </div>
         <div className="flex-1 overflow-y-auto">
           <NavTree
