@@ -2,7 +2,7 @@
 
 > 本文件为项目级 AI 编码与审查规范，是 `constitution-review` skill 的审查依据。
 > 技术栈：Rust workspace（edition 2024, rust 1.88）+ Axum（仅 stratum-api）+ Tokio + tracing + Postgres（唯一执行真相）+ NATS（仅短期实时 tail）；前端为 Next.js + React。
-> 前端产品与视觉约束见 `PRODUCT.md`、`stratum-web/DESIGN.md`；React / Next.js 实现与审查同时使用 `$vercel-react-best-practices`（`.agents/skills/vercel-react-best-practices/SKILL.md`）。本宪法 §14 收录必须执行的前端子集。
+> 前端产品与视觉约束见 `PRODUCT.md`、`stratum-site/DESIGN.md`；React / Next.js 实现与审查同时使用 `$vercel-react-best-practices`（`.agents/skills/vercel-react-best-practices/SKILL.md`）。本宪法 §14 收录必须执行的前端子集。
 > Rust 编码的深度规则（265 条）以 `.agents/skills/rust-skills/` 为参考；本宪法收录其中必须强制执行的子集。
 > 审查时遇到本文件未覆盖的 Rust 细节问题，参照 rust-skills 检视并归入 `suggestion` 或 `constitution-gap`。
 
@@ -192,17 +192,16 @@
 - 页面与 route component 必须保持薄，只负责路由参数、页面级编排和稳定边界。复杂界面按职责拆成命名清晰的组件；可复用的状态与副作用编排下沉到 Hook，纯业务转换与状态机下沉到 feature 模块，禁止把数据请求、业务状态机、复杂转换和大段 JSX 堆进同一组件形成面条代码。
 - 组件化以职责边界、复用价值或隔离重渲染为依据；禁止只为缩短文件而制造无语义的 wrapper。禁止在组件内部定义子组件；交互副作用放事件处理器，可派生状态在 render 阶段计算，Effect 只用于与外部系统同步。
 - 独立异步工作必须尽早启动并并行等待，禁止无依赖的串行 `await`；重型且非首屏必需的客户端模块使用静态可分析的动态 import，避免无收益的 barrel import 与整包加载。
-- `stratum-web/app/globals.css` 必须保持简洁，只允许全局 reset / base、设计 token 与主题、真正跨页面的基础规则，以及无法局部化的第三方样式入口。功能专属选择器、单页布局、组件细节和一次性动画必须放在使用方、CSS Module 或局部样式中；新增全局规则时必须能说明其全局作用域，并同步删除失效规则。
-- 前端逻辑改动必须通过 `pnpm lint`、`pnpm typecheck`、`pnpm test` 与 `pnpm build`；性能修复应以可复现的关键路径、bundle 或渲染证据为依据，禁止无测量的投机性 memo / cache / abstraction。
+- `stratum-site/app/globals.css` 必须保持简洁，只允许全局 reset / base、设计 token 与主题、真正跨页面的基础规则，以及无法局部化的第三方样式入口。功能专属选择器、单页布局、组件细节和一次性动画必须放在使用方、CSS Module 或局部样式中；新增全局规则时必须能说明其全局作用域，并同步删除失效规则。
+- 前端逻辑改动必须通过 `pnpm lint`、`pnpm typecheck` 与 `pnpm build`（`stratum-site` 尚无测试脚本，引入测试后恢复 `pnpm test` 要求）；性能修复应以可复现的关键路径、bundle 或渲染证据为依据，禁止无测量的投机性 memo / cache / abstraction。
 
 ---
 
 ## 15. 前端组件纪律（强制）
 
-- 基础组件一律来自 `stratum-web/components/ui/`（shadcn 官方底稿，CLI 添加）：Button、Input、Textarea、Select、Dialog、Popover、Command、Field、Checkbox、Skeleton、Tooltip 等。**禁止手写平行实现**：裸 `<button>`/`<input>`/`<select>` 配自定义样式充当按钮或输入框、自制卡片容器、自制弹层，一律视为违规。
-- 缺组件时先走 shadcn CLI 添加（`pnpm dlx shadcn add ...`）；CLI 没有的按底稿隔离规则 fork 到 `components/stratum/`，数据走 props。`components/ui/`、`components/react-bits/`、`components/assistant-ui/` 只加不改。
-- 跨页面的组合原语（页面外壳、页头、资源卡片、状态 chip、表单分组、空态/404 态）统一维护在 `components/stratum/` 的共享模块，各表面直接复用；禁止每个页面各写一套同职责的卡片/列表行/页头。
-- 沉浸画布内部（Excalidraw、本体 xyflow 节点）的节点级交互元素是唯一豁免：它们属于画布世界的自定义渲染，不属于页面级基础组件。
+- 基础组件统一维护在 `stratum-site/components/ui/`（shadcn 式写法：数据走 props、变体走 variant map、样式只消费语义 token）：Button、Card、Chip、Dropdown、NavTree、PromptBox 等。**禁止手写平行实现**：裸 `<button>`/`<input>`/`<select>` 配自定义样式充当按钮或输入框、自制卡片容器、自制弹层，一律视为违规。
+- 新增基础组件按同一写法加入 `stratum-site/components/ui/`，并同步 `/components` 展区（见 `stratum-site/AGENTS.md`）；`components/react-bits/` 是受保护底稿目录，行为适配必须注释说明。
+- 跨页面的组合原语（工作区外壳、顶栏、侧栏、卡片、状态 chip、空态/404 态）统一维护在 `stratum-site/components/app/` 与 `components/ui/` 的共享模块，各表面直接复用；禁止每个页面各写一套同职责的卡片/列表行/页头。
 - 原生 `<a>`/`<Link>` 导航与表单 label 关联等 HTML 语义元素不算手写组件；本条针对带视觉与交互实现的控件。
 
 ---
@@ -224,6 +223,6 @@
 - [ ] 生产环境 `allow_any_origin()`
 - [ ] 真实密钥 / 凭据提交入库
 - [ ] 生产环境 `RUST_LOG=debug` 或 `trace`
-- [ ] 功能专属或单页样式无正当理由堆入 `stratum-web/app/globals.css`
-- [ ] 手写基础组件平行实现（裸 `<button>`/`<input>`/`<select>` 充当控件、自制卡片/弹层）替代 `components/ui/` 既有组件（画布节点内部豁免，见 §15）
-- [ ] 页面级组合件（页头、资源卡片、状态 chip、空态/错误态）绕过 `components/stratum/` 共享原语各写一套
+- [ ] 功能专属或单页样式无正当理由堆入 `stratum-site/app/globals.css`
+- [ ] 手写基础组件平行实现（裸 `<button>`/`<input>`/`<select>` 充当控件、自制卡片/弹层）替代 `components/ui/` 既有组件（见 §15）
+- [ ] 页面级组合件（工作区外壳、资源卡片、状态 chip、空态/错误态）绕过 `components/app/`、`components/ui/` 共享原语各写一套

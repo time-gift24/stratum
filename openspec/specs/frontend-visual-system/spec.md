@@ -6,7 +6,7 @@
 
 ## Requirements
 ### Requirement: 权威产品与设计文档
-Stratum Web MUST（必须）以 `PRODUCT.md`、`stratum-web/DESIGN.md` 和 `stratum-web/AGENTS.md` 分别作为产品范围、视觉系统和前端实现约束的权威来源。
+Stratum Web MUST（必须）以 `PRODUCT.md`、`stratum-site/DESIGN.md` 和 `stratum-site/AGENTS.md` 分别作为产品范围、视觉系统和前端实现约束的权威来源。
 
 #### Scenario: 后续前端变更
 - **WHEN** 开发者或 Agent 修改 Stratum 前端
