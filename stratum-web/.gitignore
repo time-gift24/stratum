@@ -34,8 +34,3 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# local agent / verification artifacts
-.claude/
-.codex/
-.impeccable/shots/

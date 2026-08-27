@@ -12,8 +12,6 @@
   },
   "iconLibrary": "lucide",
   "rtl": false,
-  "menuColor": "default",
-  "menuAccent": "bold",
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
@@ -21,25 +19,7 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-  "registries": {
-    "@assistant-ui": {
-      "url": "https://r.assistant-ui.com/base/{name}.json"
-    },
-    "@react-bits": {
-      "url": "https://reactbits.dev/r/{name}.json"
-    },
-    "@reactbits-starter": {
-      "url": "https://proxy.collectui.pro/api/r/reactbits/starter/{name}.json",
-      "headers": {
-        "Authorization": "Bearer ${REACTBITS_LICENSE_KEY}"
-      }
-    },
-    "@reactbits-pro": {
-      "url": "https://proxy.collectui.pro/api/r/reactbits/pro/{name}.json",
-      "headers": {
-        "Authorization": "Bearer ${REACTBITS_LICENSE_KEY}"
-      }
-    },
-    "@react-bits": "https://reactbits.dev/r/{name}.json"
-  }
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {}
 }

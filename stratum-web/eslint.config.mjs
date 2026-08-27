@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // assistant-ui registry 底稿（第三方源码，仅作 fork 参考，不适用本项目规则）
-    "components/assistant-ui/**",
   ]),
 ]);
 
