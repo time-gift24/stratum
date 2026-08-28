@@ -1,5 +1,3 @@
-import { SiteNavbar } from "@/components/stratum-ui/site-navbar"
-
 const SECTIONS = [
   {
     id: "product",
@@ -30,7 +28,6 @@ const SECTIONS = [
 export default function Page() {
   return (
     <div className="min-h-svh">
-      <SiteNavbar />
       <main className="mx-auto max-w-[680px] px-5 pt-24 pb-10">
         {SECTIONS.map((section) => (
           <section

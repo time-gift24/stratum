@@ -170,9 +170,12 @@ Stratum 是一个 Rust-first 的 agent runtime 和工作流编排系统。实现
 
 ## 前端组件约束
 
-- `app/components/ui/*`、`app/components/react-bits/*`、`app/components/ai-elements/*` 视为外部/可复用组件，未经允许不得直接修改其内部实现。
-- 需要适配主题、尺寸或行为时，在使用方组件（如 `site-navbar.tsx`、`chat-workspace.tsx`）中通过 props、CSS 变量或包裹层解决。
-- 确需修改上述组件时，必须先向用户说明原因并获明确同意。
+- `stratum-web/components/ui/*` 是 shadcn 官方组件（registry 生成），禁止直接修改其内部实现；新增或更新一律通过 `pnpm dlx shadcn@latest add <component>` 完成。
+- 需要适配主题、尺寸或行为时，在使用方组件中通过 props、`cn()` 或包裹层解决；确需修改 ui 组件时，必须先向用户说明原因并获明确同意。
+- 项目自有组件放在 `stratum-web/components/stratum-ui/*`，编写时遵守：
+  - 尽可能组合 shadcn 已有组件（Button、NavigationMenu 等），不重复实现已有能力；
+  - 颜色、圆角、字体必须使用 `app/globals.css` 中的 design token（如 `bg-background`、`text-muted-foreground`、`bg-primary`、`rounded-lg`），禁止写死 Tailwind 调色板颜色（如 `bg-neutral-950`）或任意色值；
+  - 布局尺寸与动效参数可在组件内局部定义，但保持克制，优先复用 token。
 
 ## 前端设计上下文
 
