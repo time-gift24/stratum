@@ -9,6 +9,8 @@ import {
   NavGroups,
   NavUserFooter,
 } from "@/components/stratum-ui/nav-drawer"
+import { ThemeToggle } from "@/components/stratum-ui/theme-toggle"
+import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
@@ -22,6 +24,7 @@ export function AppShell({
   children: React.ReactNode
 }>) {
   const [open, setOpen] = useState(true)
+  const t = useI18n()
 
   return (
     <div className="flex h-svh w-full overflow-hidden">
@@ -42,13 +45,14 @@ export function AppShell({
           <Button
             variant="secondary"
             size="icon-lg"
-            aria-label="Open navigation"
+            aria-label={t.common.openNavigation}
             aria-expanded={open}
             onClick={() => setOpen(true)}
             className={cn(open && "invisible")}
           >
             <Menu />
           </Button>
+          <ThemeToggle className="ml-auto" />
         </div>
         <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
           {children}

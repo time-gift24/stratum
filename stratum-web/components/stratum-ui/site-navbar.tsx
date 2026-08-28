@@ -13,22 +13,25 @@ import {
   NavigationMenuList,
 } from "@/components/ui/navigation-menu"
 import { NavDrawer } from "@/components/stratum-ui/nav-drawer"
+import { ThemeToggle } from "@/components/stratum-ui/theme-toggle"
+import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 const SPRING = { type: "spring" as const, bounce: 0, duration: 0.35 }
 
-const LINKS = [
-  { id: "product", label: "Product", href: "#product" },
-  { id: "customers", label: "Customers", href: "#customers" },
-  { id: "pricing", label: "Pricing", href: "#pricing" },
-  { id: "docs", label: "Docs", href: "#docs" },
-]
-
 export function SiteNavbar() {
+  const t = useI18n()
   const reduce = useReducedMotion()
   const uid = useId()
   const [active, setActive] = useState("product")
   const [scrolled, setScrolled] = useState(false)
+
+  const links = [
+    { id: "product", label: t.nav.product, href: "#product" },
+    { id: "customers", label: t.nav.customers, href: "#customers" },
+    { id: "pricing", label: t.nav.pricing, href: "#pricing" },
+    { id: "docs", label: t.nav.docs, href: "#docs" },
+  ]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -42,6 +45,7 @@ export function SiteNavbar() {
       {/* Mobile: collapsed app header per App Sidebar 6 */}
       <div className="fixed inset-x-0 top-0 z-50 flex h-14 items-center px-4 sm:hidden">
         <NavDrawer />
+        <ThemeToggle className="ml-auto" />
       </div>
 
       {/* Desktop: floating pill navbar */}
@@ -71,7 +75,7 @@ export function SiteNavbar() {
 
           <NavigationMenu className="mx-auto hidden sm:flex">
             <NavigationMenuList className="gap-0.5" aria-label="Primary">
-              {LINKS.map((link) => (
+              {links.map((link) => (
                 <NavigationMenuItem key={link.id}>
                   <NavigationMenuLink
                     href={link.href}
@@ -100,12 +104,14 @@ export function SiteNavbar() {
             </NavigationMenuList>
           </NavigationMenu>
 
+          <ThemeToggle className="ml-auto hidden sm:inline-flex" />
+
           <Button
             size="lg"
-            className="ml-auto hidden rounded-full sm:inline-flex"
+            className="hidden rounded-full sm:inline-flex"
             render={<a href="/conversation" />}
           >
-            Get started
+            {t.common.getStarted}
             <ArrowRight aria-hidden />
           </Button>
         </header>

@@ -1,11 +1,24 @@
+"use client"
+
+import { ConversationComposer } from "@/components/stratum-ui/conversation-composer"
+import { useI18n } from "@/lib/i18n"
+
 export default function ConversationPage() {
+  const t = useI18n()
+
   return (
-    <div className="flex max-w-2xl flex-col gap-2">
-      <h1 className="text-xl font-medium tracking-tight">Conversation</h1>
-      <p className="text-sm text-muted-foreground">
-        Chat with your agents. This page is a placeholder for the conversation
-        workspace.
-      </p>
+    <div className="flex h-full flex-col items-center justify-center">
+      <div className="w-full max-w-2xl">
+        <h1 className="font-heading text-xl font-medium tracking-tight">
+          {t.conversation.title}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {t.conversation.subtitle}
+        </p>
+        <div className="mt-6">
+          <ConversationComposer />
+        </div>
+      </div>
     </div>
   )
 }

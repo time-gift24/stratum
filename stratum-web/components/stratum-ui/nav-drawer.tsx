@@ -15,36 +15,9 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-
-const DRAWER_GROUPS = [
-  {
-    label: "Site",
-    items: [
-      { label: "Product", href: "/#product", icon: Boxes },
-      { label: "Customers", href: "/#customers", icon: Users },
-      { label: "Pricing", href: "/#pricing", icon: Tag },
-      { label: "Docs", href: "/#docs", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Workspace",
-    items: [
-      {
-        label: "Conversation",
-        href: "/conversation",
-        icon: MessageSquare,
-        badge: "6",
-      },
-      { label: "Ontologies", href: "/ontologies", icon: Network, badge: "4" },
-    ],
-  },
-]
 
 function useScrollFade<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -74,6 +47,8 @@ function useScrollFade<T extends HTMLElement>() {
 }
 
 export function NavBrand({ onClose }: { onClose?: () => void }) {
+  const t = useI18n()
+
   return (
     <div className="flex h-14 shrink-0 items-center gap-2.5 pr-2 pl-3">
       <span
@@ -86,13 +61,15 @@ export function NavBrand({ onClose }: { onClose?: () => void }) {
         <p className="font-heading truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
           Stratum
         </p>
-        <p className="truncate text-xs text-muted-foreground">Agent runtime</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {t.nav.brandSub}
+        </p>
       </div>
       {onClose && (
         <Button
           variant="secondary"
           size="icon-lg"
-          aria-label="Close navigation"
+          aria-label={t.common.closeNavigation}
           onClick={onClose}
         >
           <X />
@@ -109,6 +86,7 @@ export function NavGroups({
   onNavigate?: () => void
   surface?: "popover" | "sidebar"
 }) {
+  const t = useI18n()
   const pathname = usePathname()
   const {
     ref: navRef,
@@ -116,6 +94,30 @@ export function NavGroups({
     onScroll: onNavScroll,
   } = useScrollFade<HTMLElement>()
   const fadeFrom = surface === "sidebar" ? "from-sidebar" : "from-popover"
+
+  const groups = [
+    {
+      label: t.nav.site,
+      items: [
+        { label: t.nav.product, href: "/#product", icon: Boxes },
+        { label: t.nav.customers, href: "/#customers", icon: Users },
+        { label: t.nav.pricing, href: "/#pricing", icon: Tag },
+        { label: t.nav.docs, href: "/#docs", icon: BookOpen },
+      ],
+    },
+    {
+      label: t.nav.workspace,
+      items: [
+        {
+          label: t.nav.conversation,
+          href: "/conversation",
+          icon: MessageSquare,
+          badge: "6",
+        },
+        { label: t.nav.ontologies, href: "/ontologies", icon: Network, badge: "4" },
+      ],
+    },
+  ]
 
   return (
     <div className="relative min-h-0 flex-1">
@@ -125,7 +127,7 @@ export function NavGroups({
         aria-label="Primary"
         className="h-full space-y-4 overflow-y-auto px-2 pb-3"
       >
-        {DRAWER_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label}>
             <p className="mb-1 px-3 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
               {group.label}
@@ -136,7 +138,7 @@ export function NavGroups({
                   pathname === item.href ||
                   (item.href === "/#product" && pathname === "/")
                 return (
-                  <li key={item.label}>
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
@@ -189,6 +191,8 @@ export function NavGroups({
 }
 
 export function NavUserFooter() {
+  const t = useI18n()
+
   return (
     <div className="shrink-0 bg-muted/70 p-2">
       <div className="flex h-11 items-center gap-2.5 rounded-lg px-1">
@@ -200,10 +204,10 @@ export function NavUserFooter() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-medium text-foreground">
-            Stratum User
+            {t.user.name}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            user@stratum.dev
+            {t.user.email}
           </p>
         </div>
       </div>
@@ -215,6 +219,7 @@ export function NavUserFooter() {
  * Mobile overlay drawer (site navbar): sheet + scrim, closes on navigate.
  */
 export function NavDrawer() {
+  const t = useI18n()
   const [open, setOpen] = useState(false)
 
   return (
@@ -224,7 +229,7 @@ export function NavDrawer() {
           <Button
             variant="secondary"
             size="icon-lg"
-            aria-label="Open navigation"
+            aria-label={t.common.openNavigation}
           />
         }
       >
