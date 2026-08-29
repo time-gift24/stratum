@@ -26,7 +26,6 @@
     --color-link: var(--link);
     --color-band-green: var(--band-green);
     --color-band-navy: var(--band-navy);
-    --color-ring-form: var(--ring-form);
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
@@ -71,13 +70,12 @@
     --destructive: #b30000;
     --border: #d9d9dd;
     --input: #e5e7eb;
-    --ring: #4c6ee6;
+    --ring: #9b60aa;
     --coral: #ff7759;
     --soft-coral: #ffad9b;
     --link: #1863dc;
     --band-green: #003c33;
     --band-navy: #071829;
-    --ring-form: #9b60aa;
     --chart-1: #003c33;
     --chart-2: #071829;
     --chart-3: #1863dc;
@@ -91,7 +89,7 @@
     --sidebar-accent: #eeece7;
     --sidebar-accent-foreground: #17171c;
     --sidebar-border: #d9d9dd;
-    --sidebar-ring: #4c6ee6;
+    --sidebar-ring: #9b60aa;
 }
 
 .dark {
@@ -112,13 +110,12 @@
     --destructive: #b30000;
     --border: rgb(255 255 255 / 12%);
     --input: rgb(255 255 255 / 15%);
-    --ring: #4c6ee6;
+    --ring: #b482c2;
     --coral: #ff7759;
     --soft-coral: #ffad9b;
     --link: #6b93f0;
     --band-green: #003c33;
     --band-navy: #071829;
-    --ring-form: #9b60aa;
     --chart-1: #003c33;
     --chart-2: #071829;
     --chart-3: #1863dc;
@@ -131,7 +128,7 @@
     --sidebar-accent: #212121;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: rgb(255 255 255 / 12%);
-    --sidebar-ring: #4c6ee6;
+    --sidebar-ring: #b482c2;
 }
 
 @layer base {
@@ -144,4 +141,100 @@
   html {
     @apply font-sans;
     }
+}
+
+/**
+ * Ambient wash behind the app shell — gives frosted layers (sidebar,
+ * popovers, composer) something real to refract. Kept very low alpha;
+ * the purple is the brand accent, coral is the state color.
+ */
+.bg-ambient {
+  background:
+    radial-gradient(
+      55% 45% at 85% -5%,
+      color-mix(in oklab, var(--ring) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 0% 100%,
+      color-mix(in oklab, var(--coral) 6%, transparent),
+      transparent 70%
+    );
+}
+
+.dark .bg-ambient {
+  background:
+    radial-gradient(
+      55% 45% at 85% -5%,
+      color-mix(in oklab, var(--ring) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 0% 100%,
+      color-mix(in oklab, var(--coral) 8%, transparent),
+      transparent 70%
+    );
+}
+
+/**
+ * Scroll viewport edge fades, Gemini-style: the content itself dissolves
+ * via a mask on the scroller, over a long eased ramp. No blur overlay.
+ */
+.scroll-mask-top {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px
+  );
+}
+
+.scroll-mask-bottom {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px
+  );
+  mask-image: linear-gradient(
+    to top,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px
+  );
+}
+
+.scroll-mask-both {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px,
+    black calc(100% - 88px),
+    rgb(0 0 0 / 70%) calc(100% - 56px),
+    rgb(0 0 0 / 30%) calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 30%) 28px,
+    rgb(0 0 0 / 70%) 56px,
+    black 88px,
+    black calc(100% - 88px),
+    rgb(0 0 0 / 70%) calc(100% - 56px),
+    rgb(0 0 0 / 30%) calc(100% - 28px),
+    transparent 100%
+  );
 }

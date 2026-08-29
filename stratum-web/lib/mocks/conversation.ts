@@ -13,6 +13,14 @@ const TURN_1 = "c9e2a4f7-1b8d-4f3c-a6e2-5d0b8c4a7f19"
 const TURN_2 = "d4f7b1a9-6c3e-4a8d-b2f5-8e1a7d3c6b02"
 const APPROVAL_ID = "e8a3c6d2-9b4f-4e1a-c7d3-6f2b9e5a8d14"
 
+/** IDs needed to synthesize new ledger items for the send-flow mock. */
+export const mockIds = {
+  runtimeId: RUNTIME_ID,
+  agentId: AGENT_ID,
+  sessionId: SESSION_ID,
+  currentTurnId: TURN_2,
+} as const
+
 export const mockRuntimeView: AgentRuntimeView = {
   agent_runtime_id: RUNTIME_ID,
   agent_id: AGENT_ID,

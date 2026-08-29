@@ -19,7 +19,16 @@ import {
 } from "@/components/stratum-ui/composer-data"
 import { useI18n } from "@/lib/i18n"
 
-export function ConversationComposer() {
+export function ConversationComposer({
+  onSend,
+  generating = false,
+}: {
+  onSend: (
+    text: string,
+    selection: { agentId: string; modelId: string; effort: ReasoningEffortId }
+  ) => void
+  generating?: boolean
+}) {
   const t = useI18n()
   const [text, setText] = useState("")
   const [agentId, setAgentId] = useState(AGENTS[0].id)
@@ -28,10 +37,11 @@ export function ConversationComposer() {
 
   return (
     <PromptInput
-      className="[--ring:var(--ring-form)]"
+      className="[&_[data-slot=input-group]]:border-border/60 [&_[data-slot=input-group]]:bg-background/70 [&_[data-slot=input-group]]:backdrop-blur-md"
       onSubmit={() => {
-        // Backend wiring (create runtime + start turn) lands later; for now
-        // submitting just clears the composer.
+        const value = text.trim()
+        if (!value || generating) return
+        onSend(value, { agentId, modelId, effort })
         setText("")
       }}
     >
@@ -55,7 +65,10 @@ export function ConversationComposer() {
             onEffortChange={setEffort}
           />
         </PromptInputTools>
-        <PromptInputSubmit disabled={!text.trim()} />
+        <PromptInputSubmit
+          disabled={!text.trim() || generating}
+          status={generating ? "streaming" : "ready"}
+        />
       </PromptInputFooter>
     </PromptInput>
   )

@@ -27,7 +27,11 @@ export function AppShell({
   const t = useI18n()
 
   return (
-    <div className="flex h-svh w-full overflow-hidden">
+    <div className="relative flex h-svh w-full overflow-hidden">
+      <div
+        aria-hidden
+        className="bg-ambient pointer-events-none absolute inset-0"
+      />
       <div
         className={cn(
           "shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
@@ -43,6 +47,9 @@ export function AppShell({
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
+        <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
+          {children}
+        </main>
         <div className="flex h-14 shrink-0 items-center px-4">
           <Button
             variant="secondary"
@@ -56,9 +63,6 @@ export function AppShell({
           </Button>
           <ThemeToggle className="ml-auto" />
         </div>
-        <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-          {children}
-        </main>
       </div>
     </div>
   )

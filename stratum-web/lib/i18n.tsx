@@ -78,6 +78,12 @@ export const zh = {
     },
   },
   user: { name: "Stratum 用户", email: "user@stratum.dev" },
+  mock: {
+    reply:
+      "收到。我已经记下这个任务，会按选定的 Agent 和模型推进；中间过程默认折叠，需要时可以展开查看。这是本地 mock 回复，接入 /v1/agent-runtimes 后由真实事件流替换。",
+    reasoning:
+      "用户发起了新任务。先确认意图和上下文，再决定是否需要调用工具。当前是 mock 环境，直接给出固定回复。",
+  },
 }
 
 export type Dictionary = typeof zh
@@ -155,6 +161,12 @@ const en: Dictionary = {
     },
   },
   user: { name: "Stratum User", email: "user@stratum.dev" },
+  mock: {
+    reply:
+      "Got it. I'll work on this with the selected agent and model; intermediate steps stay collapsed until you expand them. This is a local mock reply — it will be replaced by the real event stream once wired to /v1/agent-runtimes.",
+    reasoning:
+      "The user started a new task. Confirm intent and context first, then decide whether tools are needed. This is a mock environment, so a canned reply follows.",
+  },
 }
 
 const dictionaries: Record<Locale, Dictionary> = { zh, en }

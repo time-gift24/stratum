@@ -21,7 +21,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="icon-lg"
       aria-label={dark ? t.common.toLightTheme : t.common.toDarkTheme}
       onClick={() => setTheme(dark ? "light" : "dark")}

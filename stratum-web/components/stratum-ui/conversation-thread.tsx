@@ -58,10 +58,20 @@ function MessageBlock({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-xl bg-muted px-4 py-2.5 text-sm whitespace-pre-wrap">
+        <p className="max-w-[85%] rounded-xl bg-ring/10 px-4 py-2.5 text-sm whitespace-pre-wrap">
           {text}
         </p>
       </div>
+    )
+  }
+
+  if (!text && !message.reasoning_content && toolCalls.length === 0) {
+    // Empty assistant message while telemetry streams in.
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-2 w-2 animate-pulse rounded-full bg-ring"
+      />
     )
   }
 

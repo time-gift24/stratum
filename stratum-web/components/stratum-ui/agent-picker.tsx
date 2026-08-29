@@ -46,7 +46,7 @@ export function AgentPicker({
         side="top"
         align="start"
         sideOffset={8}
-        className="w-64 gap-0 p-1.5"
+        className="w-64 gap-0 bg-popover/85 p-1.5 backdrop-blur-md"
       >
         <p className="px-2 pt-1 pb-1.5 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
           {t.picker.agentSection}
