@@ -1,23 +1,31 @@
 "use client"
 
+import { useState } from "react"
+
 import { ConversationComposer } from "@/components/stratum-ui/conversation-composer"
-import { useI18n } from "@/lib/i18n"
+import { ConversationThread } from "@/components/stratum-ui/conversation-thread"
+import { projectThread, resolveApproval } from "@/lib/api/thread"
+import { mockHistory } from "@/lib/mocks/conversation"
 
 export default function ConversationPage() {
-  const t = useI18n()
+  const [entries, setEntries] = useState(() => projectThread(mockHistory.items))
 
   return (
-    <div className="flex h-full flex-col items-center justify-center">
-      <div className="w-full max-w-2xl">
-        <h1 className="font-heading text-xl font-medium tracking-tight">
-          {t.conversation.title}
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {t.conversation.subtitle}
-        </p>
-        <div className="mt-6">
-          <ConversationComposer />
+    <div className="flex h-full flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-2xl py-4">
+          <ConversationThread
+            entries={entries}
+            onDecide={(approvalId, approved) =>
+              setEntries((prev) =>
+                resolveApproval(prev, approvalId, approved ? "approve" : "reject")
+              )
+            }
+          />
         </div>
+      </div>
+      <div className="mx-auto w-full max-w-2xl shrink-0 pt-3">
+        <ConversationComposer />
       </div>
     </div>
   )

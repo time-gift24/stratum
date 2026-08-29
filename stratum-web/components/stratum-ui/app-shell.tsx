@@ -31,14 +31,16 @@ export function AppShell({
       <div
         className={cn(
           "shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-          open ? "w-60" : "w-0"
+          open ? "w-[252px]" : "w-0"
         )}
       >
-        <aside className="flex h-full w-60 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
-          <NavBrand onClose={() => setOpen(false)} />
-          <NavGroups surface="sidebar" />
-          <NavUserFooter />
-        </aside>
+        <div className="h-full w-[252px] py-3 pl-3">
+          <aside className="flex h-full w-60 flex-col overflow-hidden rounded-xl border border-sidebar-border bg-sidebar/90 text-sidebar-foreground shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md">
+            <NavBrand onClose={() => setOpen(false)} />
+            <NavGroups surface="sidebar" />
+            <NavUserFooter />
+          </aside>
+        </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-14 shrink-0 items-center px-4">
