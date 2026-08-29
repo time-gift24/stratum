@@ -32,6 +32,7 @@ export function ConversationThread({
         entry.kind === "message" ? (
           <MessageBlock
             key={entry.eventSeq}
+            turnSeq={entry.eventSeq}
             message={entry.message}
             toolCalls={entry.toolCalls}
             onDecide={onDecide}
@@ -49,10 +50,12 @@ export function ConversationThread({
 }
 
 function MessageBlock({
+  turnSeq,
   message,
   toolCalls,
   onDecide,
 }: {
+  turnSeq?: string
   message: ChatMessage
   toolCalls: ToolCallState[]
   onDecide: (approvalId: string, approved: boolean) => void
@@ -62,7 +65,7 @@ function MessageBlock({
 
   if (message.role === "user") {
     return (
-      <div className="flex justify-end">
+      <div data-turn-seq={turnSeq} className="flex justify-end">
         <p className="max-w-[85%] rounded-xl bg-ring/10 px-4 py-2.5 text-sm whitespace-pre-wrap">
           {text}
         </p>
@@ -73,15 +76,17 @@ function MessageBlock({
   if (!text && !message.reasoning_content && toolCalls.length === 0) {
     // Empty assistant message while telemetry streams in.
     return (
-      <span
-        aria-hidden
-        className="inline-block h-2 w-2 animate-pulse rounded-full bg-ring"
-      />
+      <div data-turn-seq={turnSeq}>
+        <span
+          aria-hidden
+          className="inline-block h-2 w-2 animate-pulse rounded-full bg-ring"
+        />
+      </div>
     )
   }
 
   return (
-    <div className="space-y-2">
+    <div data-turn-seq={turnSeq} className="space-y-2">
       {message.reasoning_content && (
         <Disclosure
           label={t.thread.thinking}

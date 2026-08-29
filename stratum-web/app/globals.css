@@ -176,6 +176,16 @@
     );
 }
 
+/** Hide the native scrollbar; scrolling itself (wheel/keys/touch) is unaffected. */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /**
  * Scroll viewport edge fades, Gemini-style: the content itself dissolves
  * via a mask on the scroller, over a long eased ramp. No blur overlay.

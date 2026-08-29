@@ -47,7 +47,7 @@ export function AppShell({
         </div>
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-2">
+        <main className="min-h-0 flex-1 overflow-hidden px-6 pb-2">
           {children}
         </main>
         {/* Floating controls: no layout cost, content keeps full height. */}

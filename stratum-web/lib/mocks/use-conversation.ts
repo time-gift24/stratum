@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { projectThread } from "@/lib/api/thread"
 import type { HistoryItem } from "@/lib/api/types"
+import { gsap } from "@/lib/use-gsap-scroll"
 
 import { mockHistory, mockIds } from "./conversation"
 
@@ -20,12 +21,12 @@ export function useMockConversation() {
   const busyRef = useRef(false)
   const seqRef = useRef(mockHistory.items.length)
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(null)
+  const tweenRef = useRef<gsap.core.Tween | null>(null)
 
   useEffect(
     () => () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
-      if (intervalRef.current) clearInterval(intervalRef.current)
+      tweenRef.current?.kill()
     },
     []
   )
@@ -47,12 +48,12 @@ export function useMockConversation() {
 
   const send = useCallback(
     (text: string, content: { reply: string; reasoning?: string }) => {
-      if (busyRef.current) return
+      if (busyRef.current) return null
       busyRef.current = true
       setStreaming(true)
 
       const turnId = crypto.randomUUID()
-      append(turnId, {
+      const userSeq = append(turnId, {
         type: "message_appended",
         data: {
           message: { role: "user", content: { type: "text", data: text } },
@@ -73,37 +74,42 @@ export function useMockConversation() {
           },
         })
 
-        let pos = 0
-        intervalRef.current = setInterval(() => {
-          pos += 3
-          const chunk = content.reply.slice(0, pos)
-          const done = pos >= content.reply.length
-          setItems((prev) =>
-            prev.map((item) =>
-              item.event_seq === assistantSeq &&
-              item.event.type === "message_appended"
-                ? {
-                    ...item,
-                    event: {
-                      type: "message_appended",
-                      data: {
-                        message: {
-                          ...item.event.data.message,
-                          content: { type: "text", data: chunk },
+        // Telemetry text_delta simulation: constant-speed accumulation.
+        const proxy = { pos: 0 }
+        tweenRef.current = gsap.to(proxy, {
+          pos: content.reply.length,
+          duration: Math.max(content.reply.length * 0.008, 0.4),
+          ease: "none",
+          onUpdate: () => {
+            const chunk = content.reply.slice(0, Math.round(proxy.pos))
+            setItems((prev) =>
+              prev.map((item) =>
+                item.event_seq === assistantSeq &&
+                item.event.type === "message_appended"
+                  ? {
+                      ...item,
+                      event: {
+                        type: "message_appended",
+                        data: {
+                          message: {
+                            ...item.event.data.message,
+                            content: { type: "text", data: chunk },
+                          },
                         },
                       },
-                    },
-                  }
-                : item
+                    }
+                  : item
+              )
             )
-          )
-          if (done) {
-            if (intervalRef.current) clearInterval(intervalRef.current)
+          },
+          onComplete: () => {
             busyRef.current = false
             setStreaming(false)
-          }
-        }, 24)
+          },
+        })
       }, 500)
+
+      return userSeq
     },
     [append]
   )
