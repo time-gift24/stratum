@@ -14,10 +14,10 @@ import { useI18n, type Dictionary } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
- * Thread projection renderer, per React Bits Pro "Tool Calls 6": each tool
- * call is one row — status dot, mono name, raw-request disclosure, and
- * approve/reject actions while pending. Reasoning stays collapsed until
- * asked for (progressive transparency).
+ * Thread projection renderer. Progressive transparency: reasoning and tool
+ * calls share one ghost style — a collapsed chevron row in muted text;
+ * expanding reveals each one's own styled content. Only pending approvals
+ * stay expanded, because they need a decision.
  */
 export function ConversationThread({
   entries,
@@ -88,10 +88,11 @@ function MessageBlock({
   return (
     <div data-turn-seq={turnSeq} className="space-y-2">
       {message.reasoning_content && (
-        <Disclosure
-          label={t.thread.thinking}
-          text={message.reasoning_content}
-        />
+        <GhostRow label={t.thread.thinking}>
+          <p className="text-[13px] leading-6 whitespace-pre-wrap text-muted-foreground">
+            {message.reasoning_content}
+          </p>
+        </GhostRow>
       )}
       {text && <p className="text-sm leading-6 whitespace-pre-wrap">{text}</p>}
       {toolCalls.length > 0 && (
@@ -107,7 +108,14 @@ function MessageBlock({
   )
 }
 
-function Disclosure({ label, text }: { label: string; text: string }) {
+/** Collapsed chevron row; expands to reveal styled content. */
+function GhostRow({
+  label,
+  children,
+}: {
+  label: React.ReactNode
+  children: React.ReactNode
+}) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -127,11 +135,7 @@ function Disclosure({ label, text }: { label: string; text: string }) {
         />
         {label}
       </button>
-      {open && (
-        <p className="mt-1.5 pl-5 text-[13px] leading-6 whitespace-pre-wrap text-muted-foreground">
-          {text}
-        </p>
-      )}
+      {open && <div className="mt-1.5 pl-5">{children}</div>}
     </div>
   )
 }
@@ -154,76 +158,75 @@ function ToolCallRow({
   onDecide: (approvalId: string, approved: boolean) => void
 }) {
   const t = useI18n()
-  const [showRaw, setShowRaw] = useState(false)
-  const approval = state.approval
-  const pending = approval !== undefined && state.decision === undefined
+
+  if (state.approval && !state.decision) {
+    return <PendingApproval state={state} onDecide={onDecide} />
+  }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-3">
-      <div className="flex items-start gap-2.5">
+    <GhostRow
+      label={
+        <>
+          <span className="font-mono text-xs">{state.call.name}</span>
+          <span aria-hidden>·</span>
+          <span>{statusText(state, t)}</span>
+        </>
+      }
+    >
+      <div className="space-y-2">
+        <pre className="max-h-32 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-5 whitespace-pre text-muted-foreground">
+          {JSON.stringify(state.call.arguments, null, 2)}
+        </pre>
+        {state.result !== undefined && (
+          <pre className="max-h-32 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-5 whitespace-pre text-muted-foreground">
+            {state.result}
+          </pre>
+        )}
+      </div>
+    </GhostRow>
+  )
+}
+
+/** The one expanded-by-default case: a decision is required. */
+function PendingApproval({
+  state,
+  onDecide,
+}: {
+  state: ToolCallState
+  onDecide: (approvalId: string, approved: boolean) => void
+}) {
+  const t = useI18n()
+  const approval = state.approval
+  if (!approval) return null
+
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <div className="flex items-center gap-2.5">
         <span
           aria-hidden
-          className={cn(
-            "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
-            pending ? "bg-coral" : "bg-foreground/25"
-          )}
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
         />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="font-mono text-xs font-medium">{state.call.name}</p>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {statusText(state, t)}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            aria-expanded={showRaw}
-            onClick={() => setShowRaw((v) => !v)}
-            className="mt-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-muted px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
-          >
-            <ChevronRight
-              aria-hidden
-              className={cn(
-                "h-3.5 w-3.5 transition-transform duration-150 motion-reduce:transition-none",
-                showRaw && "rotate-90"
-              )}
-            />
-            {t.thread.viewRequest}
-          </button>
-          {showRaw && (
-            <div className="mt-2 space-y-2">
-              <pre className="max-h-32 overflow-auto rounded-md bg-muted p-3 font-mono text-xs leading-5 whitespace-pre text-muted-foreground">
-                {JSON.stringify(state.call.arguments, null, 2)}
-              </pre>
-              {state.result !== undefined && (
-                <pre className="max-h-32 overflow-auto rounded-md bg-muted p-3 font-mono text-xs leading-5 whitespace-pre text-muted-foreground">
-                  {state.result}
-                </pre>
-              )}
-            </div>
-          )}
-
-          {approval && !state.decision && (
-            <div className="mt-3 flex items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => onDecide(approval.approval_id, true)}
-              >
-                <Check aria-hidden />
-                {t.thread.approve}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onDecide(approval.approval_id, false)}
-              >
-                <X aria-hidden />
-                {t.thread.reject}
-              </Button>
-            </div>
-          )}
-        </div>
+        <span className="font-mono text-xs font-medium">{state.call.name}</span>
+        <span className="text-xs text-muted-foreground">
+          {t.thread.approvalPending} · {t.thread.danger[approval.danger_level]}
+        </span>
+      </div>
+      <pre className="max-h-32 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-5 whitespace-pre text-muted-foreground">
+        {JSON.stringify(approval.arguments, null, 2)}
+      </pre>
+      <div className="flex items-center gap-2">
+        <Button size="sm" onClick={() => onDecide(approval.approval_id, true)}>
+          <Check aria-hidden />
+          {t.thread.approve}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onDecide(approval.approval_id, false)}
+        >
+          <X aria-hidden />
+          {t.thread.reject}
+        </Button>
       </div>
     </div>
   )
