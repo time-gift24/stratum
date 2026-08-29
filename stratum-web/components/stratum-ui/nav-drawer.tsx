@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, useReducedMotion } from "motion/react"
@@ -18,34 +18,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { useI18n } from "@/lib/i18n"
+import { useScrollEdges } from "@/lib/use-scroll-edges"
 import { cn } from "@/lib/utils"
-
-function useScrollFade<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [edges, setEdges] = useState({ start: false, end: false })
-
-  const update = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    const { scrollTop, scrollHeight, clientHeight } = el
-    setEdges({
-      start: scrollTop > 1,
-      end: Math.ceil(scrollTop + clientHeight) < scrollHeight - 1,
-    })
-  }, [])
-
-  useEffect(() => {
-    update()
-    const el = ref.current
-    const view = el?.ownerDocument.defaultView
-    if (!el || !view?.ResizeObserver) return
-    const observer = new view.ResizeObserver(update)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [update])
-
-  return { ref, edges, onScroll: update }
-}
 
 /**
  * Brand mark: three tapering strata lines — the literal meaning of
@@ -73,7 +47,7 @@ export function NavBrand({ onClose }: { onClose?: () => void }) {
     <div className="flex h-16 shrink-0 items-center gap-3 px-4">
       <StrataMark className="h-5 w-5 shrink-0 text-foreground" />
       <div className="min-w-0 flex-1">
-        <p className="font-heading truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+        <p className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-foreground">
           Stratum
         </p>
         <p className="truncate text-xs text-muted-foreground">
@@ -109,7 +83,7 @@ export function NavGroups({
     ref: navRef,
     edges: navEdges,
     onScroll: onNavScroll,
-  } = useScrollFade<HTMLElement>()
+  } = useScrollEdges<HTMLElement>()
   const fadeFrom = surface === "sidebar" ? "from-sidebar" : "from-popover"
 
   const groups = [
@@ -131,7 +105,12 @@ export function NavGroups({
           icon: MessageSquare,
           badge: "6",
         },
-        { label: t.nav.ontologies, href: "/ontologies", icon: Network, badge: "4" },
+        {
+          label: t.nav.ontologies,
+          href: "/ontologies",
+          icon: Network,
+          badge: "4",
+        },
       ],
     },
   ]

@@ -46,23 +46,22 @@ export function AppShell({
           </aside>
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <main className="min-h-0 flex-1 overflow-y-auto px-6 pb-2">
           {children}
         </main>
-        <div className="flex h-14 shrink-0 items-center px-4">
-          <Button
-            variant="secondary"
-            size="icon-lg"
-            aria-label={t.common.openNavigation}
-            aria-expanded={open}
-            onClick={() => setOpen(true)}
-            className={cn(open && "invisible")}
-          >
-            <Menu />
-          </Button>
-          <ThemeToggle className="ml-auto" />
-        </div>
+        {/* Floating controls: no layout cost, content keeps full height. */}
+        <Button
+          variant="secondary"
+          size="icon-lg"
+          aria-label={t.common.openNavigation}
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          className={cn("absolute top-3 left-4 z-10", open && "invisible")}
+        >
+          <Menu />
+        </Button>
+        <ThemeToggle className="absolute top-3 right-4 z-10" />
       </div>
     </div>
   )

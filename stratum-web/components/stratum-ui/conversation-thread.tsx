@@ -4,9 +4,13 @@ import { useState } from "react"
 import { Check, ChevronRight, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { messageText, type ThreadEntry, type ToolCallState } from "@/lib/api/thread"
+import {
+  messageText,
+  type ThreadEntry,
+  type ToolCallState,
+} from "@/lib/api/thread"
 import type { ChatMessage } from "@/lib/api/types"
-import { useI18n } from "@/lib/i18n"
+import { useI18n, type Dictionary } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
@@ -53,6 +57,7 @@ function MessageBlock({
   toolCalls: ToolCallState[]
   onDecide: (approvalId: string, approved: boolean) => void
 }) {
+  const t = useI18n()
   const text = messageText(message)
 
   if (message.role === "user") {
@@ -78,7 +83,10 @@ function MessageBlock({
   return (
     <div className="space-y-2">
       {message.reasoning_content && (
-        <Disclosure label={undefined} reasoning={message.reasoning_content} />
+        <Disclosure
+          label={t.thread.thinking}
+          text={message.reasoning_content}
+        />
       )}
       {text && <p className="text-sm leading-6 whitespace-pre-wrap">{text}</p>}
       {toolCalls.length > 0 && (
@@ -94,14 +102,7 @@ function MessageBlock({
   )
 }
 
-function Disclosure({
-  label,
-  reasoning,
-}: {
-  label?: string
-  reasoning: string
-}) {
-  const t = useI18n()
+function Disclosure({ label, text }: { label: string; text: string }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -119,15 +120,25 @@ function Disclosure({
             open && "rotate-90"
           )}
         />
-        {label ?? t.thread.thinking}
+        {label}
       </button>
       {open && (
         <p className="mt-1.5 pl-5 text-[13px] leading-6 whitespace-pre-wrap text-muted-foreground">
-          {reasoning}
+          {text}
         </p>
       )}
     </div>
   )
+}
+
+function statusText(state: ToolCallState, t: Dictionary): string {
+  if (state.decision) {
+    return state.decision === "approve" ? t.thread.approved : t.thread.rejected
+  }
+  if (state.approval) {
+    return `${t.thread.approvalPending} · ${t.thread.danger[state.approval.danger_level]}`
+  }
+  return state.result !== undefined ? t.thread.completed : ""
 }
 
 function ToolCallRow({
@@ -139,7 +150,8 @@ function ToolCallRow({
 }) {
   const t = useI18n()
   const [showRaw, setShowRaw] = useState(false)
-  const pending = state.approval && !state.decision
+  const approval = state.approval
+  const pending = approval !== undefined && state.decision === undefined
 
   return (
     <div className="rounded-lg border border-border bg-card p-3">
@@ -155,15 +167,7 @@ function ToolCallRow({
           <div className="flex items-baseline justify-between gap-3">
             <p className="font-mono text-xs font-medium">{state.call.name}</p>
             <span className="shrink-0 text-xs text-muted-foreground">
-              {state.decision
-                ? state.decision === "approve"
-                  ? t.thread.approved
-                  : t.thread.rejected
-                : pending
-                  ? `${t.thread.approvalPending} · ${t.thread.danger[state.approval!.danger_level]}`
-                  : state.result !== undefined
-                    ? t.thread.completed
-                    : ""}
+              {statusText(state, t)}
             </span>
           </div>
 
@@ -195,11 +199,11 @@ function ToolCallRow({
             </div>
           )}
 
-          {pending && (
+          {approval && !state.decision && (
             <div className="mt-3 flex items-center gap-2">
               <Button
                 size="sm"
-                onClick={() => onDecide(state.approval!.approval_id, true)}
+                onClick={() => onDecide(approval.approval_id, true)}
               >
                 <Check aria-hidden />
                 {t.thread.approve}
@@ -207,7 +211,7 @@ function ToolCallRow({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => onDecide(state.approval!.approval_id, false)}
+                onClick={() => onDecide(approval.approval_id, false)}
               >
                 <X aria-hidden />
                 {t.thread.reject}
